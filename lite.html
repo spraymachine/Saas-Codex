@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Set Go Lite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=Dancing+Script:wght@600&family=Pinyon+Script&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF7F2;
+  --cream-dark: #F2EDE4;
+  --cream-border: #E8E0D4;
+  --terracotta: #C4694F;
+  --terracotta-light: #F0DDD7;
+  --terracotta-dark: #A8523B;
+  --sage: #6B8F71;
+  --sage-light: #D8EAD9;
+  --amber: #D4920A;
+  --amber-light: #FDF0CC;
+  --blue: #4472A8;
+  --blue-light: #D6E4F5;
+  --text-primary: #2C2420;
+  --text-secondary: #6B5E56;
+  --text-muted: #9E8E85;
+  --white: #FFFFFF;
+  --sidebar-bg: #2C2420;
+  --sidebar-text: #D4C8C2;
+  --sidebar-active: #C4694F;
+  --shadow-sm: 0 1px 3px rgba(44,36,32,0.08);
+  --shadow-md: 0 4px 12px rgba(44,36,32,0.12);
+  --shadow-lg: 0 8px 24px rgba(44,36,32,0.16);
+  --radius: 10px;
+  --radius-lg: 14px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text-primary); font-size:14px; line-height:1.5; overflow-x:hidden; }
+
+/* UTILITY */
+.hidden { display:none !important; }
+.serif { font-family:'DM Serif Display',serif; }
+.tag { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:500; }
+.tag-green { background:var(--sage-light); color:var(--sage); }
+.tag-red { background:#FDDDD7; color:#C4402F; }
+.tag-amber { background:var(--amber-light); color:var(--amber); }
+.tag-blue { background:var(--blue-light); color:var(--blue); }
+.tag-gray { background:var(--cream-dark); color:var(--text-muted); }
+
+/* TOAST */
+#toast-container { position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+.toast { background:var(--text-primary); color:#fff; padding:12px 18px; border-radius:var(--radius); font-size:13px; font-weight:500; box-shadow:var(--shadow-lg); animation:slideIn 0.25s ease; min-width:240px; }
+.toast.success { background:var(--sage); }
+.toast.error { background:var(--terracotta); }
+@keyframes slideIn { from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;} }
+
+/* MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(44,36,32,0.45); z-index:800; display:flex; align-items:center; justify-content:center; padding:20px; }
+.modal { background:var(--white); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); width:100%; max-width:520px; max-height:90vh; overflow-y:auto; }
+.modal-lg { max-width:700px; }
+.modal-header { padding:20px 24px 16px; border-bottom:1px solid var(--cream-border); display:flex; align-items:center; justify-content:space-between; }
+.modal-header h3 { font-size:16px; font-weight:600; }
+.modal-body { padding:20px 24px; }
+.modal-footer { padding:16px 24px; border-top:1px solid var(--cream-border); display:flex; gap:10px; justify-content:flex-end; }
+.close-btn { background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:20px; line-height:1; padding:2px 6px; border-radius:4px; }
+.close-btn:hover { background:var(--cream-dark); }
+
+/* SIDE PANEL */
+.side-panel { position:fixed; top:0; right:0; bottom:0; width:440px; max-width:100%; background:var(--white); box-shadow:var(--shadow-lg); z-index:700; display:flex; flex-direction:column; transform:translateX(100%); transition:transform 0.3s ease; }
+.side-panel.open { transform:translateX(0); }
+.side-panel-header { padding:20px 24px 16px; border-bottom:1px solid var(--cream-border); display:flex; align-items:center; justify-content:space-between; }
+.side-panel-body { padding:20px 24px; flex:1; overflow-y:auto; }
+.panel-overlay { position:fixed; inset:0; background:rgba(44,36,32,0.3); z-index:699; }
+
+/* LOGIN */
+#login-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#F2EDE4 0%,#FAF7F2 60%,#EDE4D8 100%); }
+.login-card { background:var(--white); border-radius:20px; padding:48px 40px; width:100%; max-width:420px; box-shadow:var(--shadow-lg); text-align:center; }
+.login-brand { margin-bottom:32px; }
+.brand-icon { width:52px; height:52px; background:var(--terracotta); border-radius:14px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px; }
+.login-field { margin-bottom:14px; text-align:left; }
+.login-field label { font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:5px; display:block; }
+.login-field input { width:100%; padding:10px 14px; border:1.5px solid var(--cream-border); border-radius:var(--radius); font-family:'DM Sans',sans-serif; font-size:14px; background:var(--cream); color:var(--text-primary); outline:none; transition:border-color 0.2s; }
+.login-field input:focus { border-color:var(--terracotta); background:var(--white); }
+.login-divider { color:var(--text-muted); font-size:12px; margin:20px 0; position:relative; }
+.login-divider::before,.login-divider::after { content:''; position:absolute; top:50%; width:38%; height:1px; background:var(--cream-border); }
+.login-divider::before { left:0; } .login-divider::after { right:0; }
+.role-buttons { display:flex; flex-direction:column; gap:10px; }
+.role-btn { width:100%; padding:14px; border-radius:var(--radius); border:1.5px solid var(--cream-border); background:var(--cream); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; display:flex; align-items:center; gap:12px; text-align:left; transition:all 0.2s; color:var(--text-primary); }
+.role-btn:hover { border-color:var(--terracotta); background:var(--terracotta-light); }
+.role-btn.primary { background:var(--terracotta); border-color:var(--terracotta); color:white; }
+.role-btn.primary:hover { background:var(--terracotta-dark); }
+.role-icon { width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.role-icon.owner { background:var(--terracotta-light); }
+.role-icon.instructor { background:var(--sage-light); }
+.role-btn.primary .role-icon { background:rgba(255,255,255,0.2); }
+.role-btn-text strong { display:block; }
+.role-btn-text span { font-size:12px; color:var(--text-muted); }
+.role-btn.primary .role-btn-text span { color:rgba(255,255,255,0.75); }
+
+/* APP SHELL */
+#app-shell { display:flex; min-height:100vh; }
+.sidebar { width:224px; flex-shrink:0; background:var(--sidebar-bg); display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:0; z-index:100; overflow-y:auto; }
+.sidebar-brand { padding:20px 20px 16px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.s-logo { display:flex; align-items:center; gap:10px; }
+.s-logo-icon { width:32px; height:32px; border-radius:8px; background:var(--terracotta); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.sidebar-brand h2 { font-family:'DM Serif Display',serif; font-size:15px; color:var(--white); line-height:1.2; }
+.sidebar-brand .s-sub { font-size:10px; color:rgba(255,255,255,0.4); letter-spacing:0.5px; margin-top:2px; padding-left:42px; }
+.sidebar-studio { padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.06); }
+.studio-name { font-size:12px; font-weight:600; color:var(--white); }
+.studio-city { font-size:11px; color:rgba(255,255,255,0.4); }
+.sidebar-nav { flex:1; padding:8px 0; }
+.nav-section { padding:14px 16px 4px; }
+.nav-section-label { font-size:9px; font-weight:700; letter-spacing:1px; color:rgba(255,255,255,0.3); text-transform:uppercase; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:8px 16px; color:var(--sidebar-text); cursor:pointer; font-size:13px; font-weight:400; transition:all 0.15s; border-left:3px solid transparent; }
+.nav-item:hover { background:rgba(255,255,255,0.06); color:var(--white); }
+.nav-item.active { background:rgba(196,105,79,0.15); color:var(--white); border-left-color:var(--terracotta); font-weight:500; }
+.nav-item .nav-icon { font-size:15px; width:18px; text-align:center; flex-shrink:0; }
+.nav-badge { margin-left:auto; background:var(--terracotta); color:white; font-size:10px; font-weight:600; padding:1px 6px; border-radius:10px; }
+.sidebar-footer { padding:12px 16px; border-top:1px solid rgba(255,255,255,0.06); }
+.role-switcher { display:flex; gap:4px; background:rgba(255,255,255,0.08); border-radius:8px; padding:3px; }
+.role-switch-btn { flex:1; padding:5px 8px; border:none; background:none; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:11px; font-weight:500; color:rgba(255,255,255,0.5); border-radius:6px; transition:all 0.2s; }
+.role-switch-btn.active { background:var(--terracotta); color:white; }
+.sidebar-user { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.user-avatar { width:30px; height:30px; border-radius:50%; background:var(--terracotta); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:white; flex-shrink:0; }
+.user-name { font-size:12px; color:rgba(255,255,255,0.7); font-weight:500; }
+.user-role-label { font-size:10px; color:rgba(255,255,255,0.35); }
+
+/* MAIN CONTENT */
+.main-content { margin-left:224px; flex:1; min-height:100vh; display:flex; flex-direction:column; }
+.topbar { background:var(--white); border-bottom:1px solid var(--cream-border); padding:0 28px; height:58px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+.topbar-left h2 { font-size:17px; font-weight:600; }
+.topbar-left p { font-size:12px; color:var(--text-muted); }
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.page-content { padding:24px 28px; flex:1; }
+
+/* BUTTONS */
+.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:var(--radius); font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer; border:none; transition:all 0.2s; white-space:nowrap; }
+.btn-primary { background:var(--terracotta); color:white; }
+.btn-primary:hover { background:var(--terracotta-dark); }
+.btn-secondary { background:var(--white); color:var(--text-primary); border:1.5px solid var(--cream-border); }
+.btn-secondary:hover { border-color:var(--terracotta); color:var(--terracotta); }
+.btn-ghost { background:transparent; color:var(--text-secondary); }
+.btn-ghost:hover { background:var(--cream-dark); }
+.btn-sage { background:var(--sage); color:white; }
+.btn-sage:hover { background:#5a7d60; }
+.btn-amber { background:var(--amber); color:white; }
+.btn-sm { padding:5px 11px; font-size:12px; }
+.btn-icon { padding:8px; }
+.btn-whatsapp { background:#25D366; color:white; }
+.btn-whatsapp:hover { background:#1ab554; }
+
+/* FORMS */
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+.form-row.three { grid-template-columns:1fr 1fr 1fr; }
+.form-row.one { grid-template-columns:1fr; }
+.form-group { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+.form-group label { font-size:12px; font-weight:600; color:var(--text-secondary); letter-spacing:0.2px; }
+.form-group input,.form-group select,.form-group textarea { padding:9px 12px; border:1.5px solid var(--cream-border); border-radius:var(--radius); font-family:'DM Sans',sans-serif; font-size:13px; color:var(--text-primary); background:var(--cream); outline:none; transition:border-color 0.2s; }
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus { border-color:var(--terracotta); background:var(--white); }
+.form-group textarea { resize:vertical; min-height:80px; }
+.form-helper { font-size:11px; color:var(--text-muted); }
+.toggle-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--cream-border); }
+.toggle-row label { font-size:13px; font-weight:500; }
+.toggle { position:relative; width:40px; height:22px; }
+.toggle input { opacity:0; width:0; height:0; }
+.slider { position:absolute; cursor:pointer; top:0;left:0;right:0;bottom:0; background:var(--cream-border); transition:0.3s; border-radius:22px; }
+.slider:before { position:absolute; content:""; height:16px; width:16px; left:3px; bottom:3px; background:white; transition:0.3s; border-radius:50%; }
+input:checked + .slider { background:var(--terracotta); }
+input:checked + .slider:before { transform:translateX(18px); }
+
+/* CARDS */
+.card { background:var(--white); border-radius:var(--radius-lg); border:1px solid var(--cream-border); box-shadow:var(--shadow-sm); }
+.card-header { padding:16px 20px 12px; border-bottom:1px solid var(--cream-border); display:flex; align-items:center; justify-content:space-between; }
+.card-header h3 { font-size:14px; font-weight:600; }
+.card-body { padding:16px 20px; }
+
+/* STAT CARDS */
+.stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+.stat-card { background:var(--white); border-radius:var(--radius-lg); border:1px solid var(--cream-border); padding:18px 20px; box-shadow:var(--shadow-sm); }
+.stat-label { font-size:11px; font-weight:600; color:var(--text-muted); letter-spacing:0.3px; text-transform:uppercase; margin-bottom:6px; }
+.stat-value { font-size:26px; font-weight:700; line-height:1; margin-bottom:4px; }
+.stat-sub { font-size:11px; color:var(--text-muted); }
+.stat-card.terracotta { border-left:3px solid var(--terracotta); }
+.stat-card.sage { border-left:3px solid var(--sage); }
+.stat-card.amber { border-left:3px solid var(--amber); }
+.stat-card.blue { border-left:3px solid var(--blue); }
+
+/* TABLES */
+.table-wrapper { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+table th { text-align:left; padding:10px 14px; font-size:11px; font-weight:600; letter-spacing:0.3px; color:var(--text-muted); text-transform:uppercase; background:var(--cream); border-bottom:1px solid var(--cream-border); white-space:nowrap; }
+table td { padding:11px 14px; border-bottom:1px solid var(--cream-border); vertical-align:middle; }
+table tr:last-child td { border-bottom:none; }
+table tr:hover td { background:var(--cream); cursor:pointer; }
+.actions-cell { display:flex; gap:6px; align-items:center; }
+
+/* FILTERS */
+.filter-bar { display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+.search-input { padding:8px 12px; border:1.5px solid var(--cream-border); border-radius:var(--radius); font-family:'DM Sans',sans-serif; font-size:13px; background:var(--white); outline:none; transition:border-color 0.2s; min-width:200px; }
+.search-input:focus { border-color:var(--terracotta); }
+.filter-select { padding:7px 12px; border:1.5px solid var(--cream-border); border-radius:var(--radius); font-family:'DM Sans',sans-serif; font-size:13px; background:var(--white); outline:none; cursor:pointer; color:var(--text-primary); }
+.filter-tab-group { display:flex; border:1.5px solid var(--cream-border); border-radius:var(--radius); overflow:hidden; background:var(--white); flex-wrap:wrap; }
+.filter-tab { padding:7px 14px; font-size:12px; font-weight:500; cursor:pointer; border:none; background:none; font-family:'DM Sans',sans-serif; color:var(--text-muted); transition:all 0.15s; }
+.filter-tab.active { background:var(--terracotta); color:white; }
+.filter-tab:hover:not(.active) { background:var(--cream); }
+
+/* SCREENS */
+.screen { display:none; }
+.screen.active { display:block; }
+
+/* SECTION GRIDS */
+.section-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+.section-grid.thirds { grid-template-columns:2fr 1fr; }
+
+/* ACTION LIST */
+.action-list { display:flex; flex-direction:column; gap:6px; }
+.action-item { display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:var(--radius); border:1px solid var(--cream-border); background:var(--white); cursor:pointer; transition:all 0.2s; }
+.action-item:hover { border-color:var(--terracotta); background:var(--terracotta-light); }
+.action-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.action-dot.red { background:#E05447; }
+.action-dot.amber { background:var(--amber); }
+.action-dot.blue { background:var(--blue); }
+.action-dot.green { background:var(--sage); }
+.action-item-text { flex:1; font-size:13px; }
+.action-item-count { font-size:12px; font-weight:600; color:var(--text-muted); }
+.action-arrow { color:var(--text-muted); font-size:16px; }
+
+/* ACTIVITY */
+.activity-list { display:flex; flex-direction:column; }
+.activity-item { display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-bottom:1px solid var(--cream-border); }
+.activity-item:last-child { border-bottom:none; }
+.activity-icon { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:14px; }
+.activity-text { flex:1; }
+.activity-text strong { font-size:13px; font-weight:500; display:block; }
+.activity-text span { font-size:11px; color:var(--text-muted); }
+
+/* STEPPER */
+.step-wrapper { display:flex; flex-direction:column; align-items:center; }
+.step-circle { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; flex-shrink:0; border:2px solid var(--cream-border); background:var(--white); color:var(--text-muted); }
+.step-circle.done { background:var(--sage); border-color:var(--sage); color:white; }
+.step-circle.active { background:var(--terracotta); border-color:var(--terracotta); color:white; }
+.step-line { flex:1; height:2px; background:var(--cream-border); }
+.step-line.done { background:var(--sage); }
+
+/* ATTENDANCE BUTTONS — full words, mobile-friendly */
+.att-toggle { display:inline-flex; border-radius:var(--radius); overflow:hidden; border:1.5px solid var(--cream-border); }
+.att-btn { padding:6px 14px; font-size:13px; font-weight:500; cursor:pointer; border:none; background:var(--white); font-family:'DM Sans',sans-serif; color:var(--text-muted); transition:all 0.15s; }
+.att-btn.present.active { background:var(--sage); color:white; }
+.att-btn.absent.active { background:#E05447; color:white; }
+.att-btn.late.active { background:var(--amber); color:white; }
+.att-btn:hover:not(.active) { background:var(--cream-dark); }
+
+/* CERT TEMPLATES */
+.cert-templates { display:flex; gap:12px; margin-bottom:16px; overflow-x:auto; padding-bottom:4px; }
+.cert-thumb { flex-shrink:0; width:120px; border-radius:var(--radius); border:2px solid var(--cream-border); cursor:pointer; transition:all 0.2s; overflow:hidden; background:var(--white); }
+.cert-thumb.active { border-color:var(--terracotta); box-shadow:0 0 0 3px var(--terracotta-light); }
+.cert-thumb-inner { padding:10px; text-align:center; }
+.cert-thumb-preview { width:100%; height:75px; border-radius:6px; display:flex; align-items:center; justify-content:center; margin-bottom:6px; font-size:11px; font-weight:600; letter-spacing:0.5px; }
+.cert-thumb-name { font-size:11px; font-weight:500; }
+.cert-preview-box { background:var(--white); border-radius:var(--radius-lg); border:1px solid var(--cream-border); padding:28px; position:relative; text-align:center; min-height:340px; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+
+/* CERT STYLES */
+.cert-classic { border:6px double var(--amber) !important; background:linear-gradient(135deg,#FFFDF7,#FFF8EC) !important; }
+.cert-bold { border:4px solid var(--terracotta) !important; background:linear-gradient(135deg,#FFF,#FFF5F2) !important; }
+.cert-kids { border:4px solid var(--blue) !important; background:linear-gradient(135deg,#F0F8FF,#E8F4FF) !important; }
+.cert-fitness { border:4px solid var(--sage) !important; background:linear-gradient(135deg,#F2FAF2,#E8F5E8) !important; }
+.cert-dance { border:4px solid #9B59B6 !important; background:linear-gradient(135deg,#FAF0FF,#F5E8FF) !important; }
+.cert-minimal { border:2px solid var(--text-muted) !important; background:var(--white) !important; }
+.cert-corporate { border:3px solid var(--blue) !important; background:linear-gradient(180deg,#fff 0%,#F0F5FF 100%) !important; }
+
+/* SIGNATURES */
+.sig-style-1 { font-family:'Dancing Script',cursive; }
+.sig-style-2 { font-family:'Great Vibes',cursive; }
+.sig-style-3 { font-family:'Pinyon Script',cursive; }
+
+/* PAY */
+.pay-calc-result { background:var(--cream); border-radius:var(--radius); padding:16px; margin-top:12px; }
+.pay-line { display:flex; justify-content:space-between; padding:6px 0; font-size:13px; border-bottom:1px solid var(--cream-border); }
+.pay-line:last-child { border-bottom:none; font-weight:700; font-size:14px; }
+.pay-line.total { color:var(--terracotta); }
+.pay-line.tds { color:#8B4513; }
+
+/* TDS ALERT */
+.tds-alert { border-radius:var(--radius); padding:10px 14px; font-size:12px; margin-bottom:10px; }
+.tds-alert.warn { background:var(--amber-light); border:1px solid #F5DFA0; color:#7A5200; }
+.tds-alert.danger { background:#FDDDD7; border:1px solid #F5B8AA; color:#A83020; }
+.tds-alert.ok { background:var(--sage-light); border:1px solid #B0D4B2; color:#3A6640; }
+
+/* INVOICE */
+.invoice-preview { background:var(--white); border-radius:var(--radius); border:1px solid var(--cream-border); padding:28px; font-size:13px; }
+.invoice-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; padding-bottom:18px; border-bottom:2px solid var(--terracotta-light); }
+.invoice-logo { width:48px; height:48px; border-radius:10px; background:var(--terracotta-light); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--terracotta); font-size:14px; }
+.invoice-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.invoice-field label { font-size:10px; color:var(--text-muted); font-weight:600; letter-spacing:0.3px; text-transform:uppercase; display:block; margin-bottom:2px; }
+.invoice-field span { font-size:13px; font-weight:500; }
+.invoice-total-box { background:var(--cream); border-radius:var(--radius); padding:14px 16px; margin-top:14px; }
+.invoice-total-row { display:flex; justify-content:space-between; padding:5px 0; font-size:13px; }
+.invoice-total-row.main { font-weight:700; font-size:15px; border-top:1px solid var(--cream-border); padding-top:8px; margin-top:4px; }
+.invoice-qr { width:70px; height:70px; border:2px solid var(--cream-border); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--text-muted); text-align:center; padding:4px; }
+.invoice-footer { margin-top:18px; padding-top:14px; border-top:1px solid var(--cream-border); font-size:11px; color:var(--text-muted); text-align:center; }
+
+/* WHATSAPP */
+.wa-bubble { background:#DCF8C6; border-radius:12px 12px 12px 0; padding:12px 14px; font-size:13px; line-height:1.7; max-width:340px; border:1px solid #C5E9B0; white-space:pre-line; }
+.wa-time { font-size:10px; color:var(--text-muted); text-align:right; margin-top:4px; }
+
+/* SMART PASTE */
+.paste-box { width:100%; min-height:120px; padding:12px; border:1.5px dashed var(--cream-border); border-radius:var(--radius); font-family:'DM Sans',monospace; font-size:12px; background:var(--cream); resize:vertical; outline:none; }
+.paste-box:focus { border-color:var(--terracotta); }
+.parse-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:500; }
+.parse-badge.ready { background:var(--sage-light); color:var(--sage); }
+.parse-badge.dup { background:var(--amber-light); color:var(--amber); }
+.parse-badge.err { background:#FDDDD7; color:#C4402F; }
+
+/* PROGRESS */
+.progress-bar { background:var(--cream-dark); border-radius:4px; height:6px; margin-top:4px; }
+.progress-fill { background:var(--terracotta); border-radius:4px; height:100%; transition:width 0.4s; }
+
+/* ROSTER */
+.roster-grid { display:grid; grid-template-columns:110px repeat(7,1fr); gap:1px; background:var(--cream-border); border-radius:var(--radius); overflow:hidden; }
+.roster-cell { background:var(--white); padding:9px 7px; font-size:12px; min-height:48px; }
+.roster-cell.header { background:var(--cream); font-weight:600; font-size:11px; color:var(--text-muted); }
+.roster-batch-tag { background:var(--terracotta-light); color:var(--terracotta); padding:2px 5px; border-radius:4px; font-size:10px; display:inline-block; margin-bottom:2px; }
+.roster-leave { background:var(--amber-light); color:var(--amber); padding:2px 5px; border-radius:4px; font-size:10px; }
+
+/* LEADS */
+.lead-status-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }
+.lead-status-dot.new { background:var(--blue); }
+.lead-status-dot.contacted { background:var(--amber); }
+.lead-status-dot.converted { background:var(--sage); }
+.lead-status-dot.lost { background:#ccc; }
+
+/* EMPTY STATE */
+.empty-state { text-align:center; padding:48px 20px; color:var(--text-muted); }
+.empty-icon { font-size:36px; margin-bottom:12px; }
+.empty-state h4 { font-size:15px; font-weight:600; color:var(--text-secondary); margin-bottom:6px; }
+.empty-state p { font-size:13px; }
+
+/* PAYSLIP */
+.payslip-preview { background:var(--white); border-radius:var(--radius); border:1px solid var(--cream-border); padding:24px; }
+.payslip-header { text-align:center; margin-bottom:18px; padding-bottom:14px; border-bottom:2px solid var(--terracotta-light); }
+.payslip-header h3 { font-family:'DM Serif Display',serif; font-size:18px; }
+.payslip-disclaimer { font-size:10px; color:var(--text-muted); background:var(--cream); border-radius:var(--radius); padding:8px 10px; margin-top:12px; line-height:1.5; }
+
+/* ANNOUNCEMENT */
+.announcement-card { background:var(--amber-light); border:1px solid #F5DFA0; border-radius:var(--radius); padding:14px 16px; margin-bottom:10px; }
+.announcement-card h4 { font-size:13px; font-weight:600; margin-bottom:4px; }
+.announcement-card p { font-size:12px; color:var(--text-secondary); }
+.announcement-card .ann-meta { font-size:11px; color:var(--text-muted); margin-top:6px; }
+
+/* WEEKLY ROSTER MOBILE */
+.week-class-card { border:1px solid var(--cream-border); border-radius:var(--radius); padding:12px 14px; margin-bottom:8px; display:flex; gap:12px; align-items:flex-start; }
+.week-class-day { width:36px; height:36px; border-radius:8px; background:var(--terracotta-light); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:var(--terracotta); flex-shrink:0; text-align:center; line-height:1.2; }
+.week-class-info { flex:1; }
+.week-class-info h4 { font-size:13px; font-weight:600; margin-bottom:2px; }
+.week-class-info p { font-size:12px; color:var(--text-muted); }
+
+/* PROJECTED PAY */
+.proj-pay-card { background:linear-gradient(135deg,var(--cream),var(--terracotta-light)); border:1px solid var(--cream-border); border-radius:var(--radius-lg); padding:20px; }
+
+/* VOUCHER */
+.voucher-preview { background:var(--white); border:2px solid var(--cream-border); border-radius:var(--radius); padding:24px; font-size:13px; }
+.voucher-header { text-align:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1.5px solid var(--cream-border); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--cream-border); border-radius:3px; }
+
+/* MOBILE */
+@media (max-width:768px) {
+  .sidebar { transform:translateX(-100%); transition:transform 0.3s; }
+  .sidebar.mobile-open { transform:translateX(0); }
+  .main-content { margin-left:0; }
+  .stat-grid { grid-template-columns:1fr 1fr; }
+  .section-grid,.section-grid.thirds { grid-template-columns:1fr; }
+  .form-row,.form-row.three { grid-template-columns:1fr; }
+  .topbar { padding:0 16px; }
+  .page-content { padding:16px; }
+  .att-btn { padding:10px 16px; font-size:14px; }
+  .week-class-card { flex-direction:column; }
+  .roster-grid { grid-template-columns:80px repeat(7,1fr); font-size:10px; }
+  .roster-cell { padding:6px 4px; }
+  .modal { margin:10px; }
+}
+@media (max-width:480px) {
+  .att-toggle { width:100%; }
+  .att-btn { flex:1; text-align:center; justify-content:center; padding:12px 8px; }
+  .filter-bar { flex-direction:column; align-items:stretch; }
+  .search-input { min-width:unset; width:100%; }
+}
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-icon"><svg width="26" height="26" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+      <h1 style="font-family:'DM Serif Display',serif;font-size:26px;">Studio Set Go</h1>
+      <p style="font-family:'DM Serif Display',serif;font-style:italic;font-size:14px;color:var(--text-secondary);">Lite Edition</p>
+    </div>
+    <div class="login-field"><label>STUDIO EMAIL</label><input type="email" value="priya@apexdance.in"></div>
+    <div class="login-field"><label>PASSWORD</label><input type="password" value="••••••••"></div>
+    <div style="margin-bottom:16px;"><button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="loginAs('owner')">Sign In</button></div>
+    <div class="login-divider">or preview as</div>
+    <div class="role-buttons">
+      <button class="role-btn primary" onclick="loginAs('owner')">
+        <div class="role-icon owner"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/></svg></div>
+        <div class="role-btn-text"><strong>Owner / Admin</strong><span>Full studio access</span></div>
+      </button>
+      <button class="role-btn" onclick="loginAs('instructor')">
+        <div class="role-icon instructor"><svg width="18" height="18" fill="none" stroke="var(--sage)" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+        <div class="role-btn-text"><strong>Instructor</strong><span>Ravi Kumar — Bollywood Dance</span></div>
+      </button>
+    </div>
+    <p style="font-size:11px;color:var(--text-muted);margin-top:20px;">Apex Dance &amp; Fitness Studio · Pune</p>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app-shell" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="s-logo"><div class="s-logo-icon"><svg width="18" height="18" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div><h2>Studio Set Go</h2></div>
+      <div class="s-sub">LITE · v1.1</div>
+    </div>
+    <div class="sidebar-studio"><div class="studio-name">Apex Dance &amp; Fitness</div><div class="studio-city">Pune, Maharashtra</div></div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><div class="user-avatar" id="user-avatar">PS</div><div><div class="user-name" id="user-name">Priya Sharma</div><div class="user-role-label" id="user-role-label">Owner / Admin</div></div></div>
+      <div class="role-switcher"><button class="role-switch-btn active" id="switch-owner" onclick="switchRole('owner')">Owner</button><button class="role-switch-btn" id="switch-instructor" onclick="switchRole('instructor')">Instructor</button></div>
+    </div>
+  </aside>
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left"><h2 id="topbar-title">Dashboard</h2><p id="topbar-sub">Friday, 9 May 2025</p></div>
+      <div class="topbar-right">
+        <button class="btn btn-secondary btn-sm" onclick="showScreen('guided-setup')">⚙ Setup</button>
+        <div style="width:32px;height:32px;border-radius:50%;background:var(--terracotta-light);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--terracotta);cursor:pointer;" id="topbar-avatar">PS</div>
+      </div>
+    </header>
+    <div class="page-content" id="page-content"></div>
+  </div>
+</div>
+<div class="panel-overlay hidden" id="panel-overlay" onclick="closeAllPanels()"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const DEMO = {
+  studio:{ name:'Apex Dance & Fitness Studio', city:'Pune', upi:'apexdance@upi', owner:'Priya Sharma' },
+  customers:[
+    { id:1, name:'Ananya Deshmukh', phone:'9823012345', guardian:'9823098765', batch:'Bollywood Dance - Morning', status:'Paid', due:'15 Jun', fee:2500, enrollModel:'Batch-based', joining:'1 Mar 2025', coverageFrom:'1 May 2025', coverageTo:'31 May 2025', notes:'Enthusiastic learner' },
+    { id:2, name:'Rohan Mehta', phone:'9765432100', guardian:'9765432199', batch:'Zumba Fitness - Evening', status:'Pending', due:'1 May', fee:1800, enrollModel:'Rolling', joining:'15 Apr 2025', coverageFrom:'15 Apr 2025', coverageTo:'14 May 2025', notes:'' },
+    { id:3, name:'Priya Kulkarni', phone:'9812345678', guardian:'9812345699', batch:'Power Yoga - Morning', status:'Partial', due:'10 May', fee:2200, enrollModel:'Batch-based', joining:'1 Mar 2025', coverageFrom:'1 May 2025', coverageTo:'31 May 2025', notes:'Paid ₹1000' },
+    { id:4, name:'Arjun Patil', phone:'9988776655', guardian:'9988776600', batch:'Kids Hip-Hop', status:'Paid', due:'20 Jun', fee:1500, enrollModel:'Batch-based', joining:'1 Feb 2025', coverageFrom:'1 May 2025', coverageTo:'31 May 2025', notes:'' },
+    { id:5, name:'Sneha Joshi', phone:'9090909090', guardian:'9090909191', batch:'Karate Basics', status:'Pending', due:'1 May', fee:1200, enrollModel:'Rolling', joining:'20 Apr 2025', coverageFrom:'20 Apr 2025', coverageTo:'19 May 2025', notes:'' },
+    { id:6, name:'Kavya Nair', phone:'9876543219', guardian:'9876543200', batch:'Bollywood Dance - Morning', status:'Paid', due:'15 Jun', fee:2500, enrollModel:'Batch-based', joining:'1 Mar 2025', coverageFrom:'1 May 2025', coverageTo:'31 May 2025', notes:'' },
+    { id:7, name:'Ishaan Sharma', phone:'8765432109', guardian:'8765432100', batch:'Power Yoga - Morning', status:'Paid', due:'15 Jun', fee:2200, enrollModel:'Batch-based', joining:'1 Feb 2025', coverageFrom:'1 May 2025', coverageTo:'31 May 2025', notes:'' },
+    { id:8, name:'Deepa Rao', phone:'7654321098', guardian:'7654321099', batch:'Zumba Fitness - Evening', status:'Overdue', due:'15 Apr', fee:1800, enrollModel:'Rolling', joining:'1 Mar 2025', coverageFrom:'1 Apr 2025', coverageTo:'30 Apr 2025', notes:'2 months pending' },
+    { id:9, name:'Vikas Gupta', phone:'9123456780', guardian:'9123456781', batch:'Kids Hip-Hop', status:'Paid', due:'20 Jun', fee:1500, enrollModel:'Batch-based', joining:'1 Jan 2025', coverageFrom:'1 May 2025', coverageTo:'31 May 2025', notes:'' },
+    { id:10, name:'Meena Pillai', phone:'9234567890', guardian:'9234567891', batch:'Karate Basics', status:'Partial', due:'10 May', fee:1200, enrollModel:'Rolling', joining:'5 Apr 2025', coverageFrom:'5 Apr 2025', coverageTo:'4 May 2025', notes:'Paid ₹600' },
+  ],
+  batches:[
+    { id:1, name:'Bollywood Dance - Morning', program:'Bollywood Dance', instructor:'Ravi Kumar', days:'Mon, Wed, Fri', time:'7:00–8:00 AM', capacity:15, enrolled:12, fee:2500, cycle:'Monthly', model:'Fixed' },
+    { id:2, name:'Zumba Fitness - Evening', program:'Zumba Fitness', instructor:'Neha Joshi', days:'Tue, Thu, Sat', time:'6:00–7:00 PM', capacity:20, enrolled:14, fee:1800, cycle:'Monthly', model:'Fixed' },
+    { id:3, name:'Power Yoga - Morning', program:'Power Yoga', instructor:'Aamir Khan', days:'Mon–Fri', time:'6:00–7:00 AM', capacity:12, enrolled:10, fee:2200, cycle:'Monthly', model:'Fixed' },
+    { id:4, name:'Kids Hip-Hop', program:'Kids Hip-Hop', instructor:'Ravi Kumar', days:'Sat, Sun', time:'10:00–11:00 AM', capacity:15, enrolled:9, fee:1500, cycle:'Monthly', model:'Fixed' },
+    { id:5, name:'Karate Basics', program:'Karate Basics', instructor:'Meera Iyer', days:'Tue, Thu', time:'5:00–6:00 PM', capacity:20, enrolled:11, fee:1200, cycle:'Monthly', model:'Fixed' },
+  ],
+  instructors:[
+    { id:1, name:'Ravi Kumar', role:'Instructor', phone:'9800012345', batches:['Bollywood Dance - Morning','Kids Hip-Hop'], model:'Per Class', rate:500, sessions:22, base:11000, additions:500, deductions:200, net:11300, status:'Pending', fyTotal:52000, payDate:'31 May 2025' },
+    { id:2, name:'Neha Joshi', role:'Instructor', phone:'9800023456', batches:['Zumba Fitness - Evening'], model:'Fixed Monthly', rate:12000, sessions:18, base:12000, additions:0, deductions:0, net:12000, status:'Paid', fyTotal:38000, payDate:'5 May 2025' },
+    { id:3, name:'Aamir Khan', role:'Instructor', phone:'9800034567', batches:['Power Yoga - Morning'], model:'Fixed Monthly', rate:14000, sessions:20, base:14000, additions:1000, deductions:0, net:15000, status:'Pending', fyTotal:45000, payDate:'31 May 2025' },
+    { id:4, name:'Meera Iyer', role:'Instructor', phone:'9800045678', batches:['Karate Basics'], model:'Per Class', rate:600, sessions:10, base:6000, additions:0, deductions:500, net:5500, status:'Pending', fyTotal:22000, payDate:'31 May 2025' },
+    { id:5, name:'Priya Sharma', role:'Admin', phone:'9800056789', batches:[], model:'—', rate:0, sessions:0, base:0, additions:0, deductions:0, net:0, status:'N/A', fyTotal:0, payDate:'—' },
+  ],
+  leads:[
+    { id:1, name:'Tanvi Bhat', phone:'9901234567', source:'Instagram', program:'Zumba Fitness', status:'new', followup:'10 May', notes:'Interested in evening batch' },
+    { id:2, name:'Sameer Jain', phone:'9812300001', source:'Walk-in', program:'Karate Basics', status:'contacted', followup:'9 May', notes:'Wants trial class' },
+    { id:3, name:'Ritika Agarwal', phone:'9654321000', source:'WhatsApp', program:'Bollywood Dance', status:'converted', followup:'—', notes:'Enrolled in Jun batch' },
+    { id:4, name:'Harsha Nair', phone:'9777654321', source:'Referral', program:'Power Yoga', status:'contacted', followup:'12 May', notes:'Wants weekend batch' },
+  ],
+  attendance:{
+    'Bollywood Dance - Morning':[
+      {name:'Ananya Deshmukh',status:'present',missed:0,lastAttended:'8 May'},
+      {name:'Kavya Nair',status:'present',missed:1,lastAttended:'8 May'},
+      {name:'Siddharth More',status:'absent',missed:5,lastAttended:'22 Apr'},
+      {name:'Pooja Deshpande',status:'late',missed:3,lastAttended:'7 May'},
+      {name:'Aditya Kulkarni',status:'present',missed:2,lastAttended:'6 May'},
+    ],
+    'Zumba Fitness - Evening':[
+      {name:'Rohan Mehta',status:'present',missed:1,lastAttended:'8 May'},
+      {name:'Deepa Rao',status:'absent',missed:6,lastAttended:'20 Apr'},
+      {name:'Sneha Doshi',status:'present',missed:0,lastAttended:'8 May'},
+    ],
+    'Power Yoga - Morning':[
+      {name:'Priya Kulkarni',status:'present',missed:2,lastAttended:'8 May'},
+      {name:'Ishaan Sharma',status:'late',missed:1,lastAttended:'7 May'},
+    ],
+    'Kids Hip-Hop':[
+      {name:'Arjun Patil',status:'present',missed:0,lastAttended:'8 May'},
+      {name:'Vikas Gupta',status:'present',missed:1,lastAttended:'8 May'},
+      {name:'Lavanya Singh',status:'absent',missed:4,lastAttended:'24 Apr'},
+    ],
+    'Karate Basics':[
+      {name:'Sneha Joshi',status:'absent',missed:5,lastAttended:'18 Apr'},
+      {name:'Meena Pillai',status:'present',missed:2,lastAttended:'8 May'},
+    ],
+  }
+};
+
+// ============================================================
+// NAV
+// ============================================================
+const OWNER_NAV = [
+  {section:'Main'},
+  {id:'dashboard',icon:'⬡',label:'Dashboard',badge:5},
+  {id:'guided-setup',icon:'◈',label:'Guided Setup'},
+  {id:'announcements',icon:'📢',label:'Announcements'},
+  {section:'Studio'},
+  {id:'programs',icon:'◎',label:'Programs & Batches'},
+  {id:'smart-import',icon:'⟵',label:'Smart Import'},
+  {id:'customers',icon:'◉',label:'Customers',badge:2},
+  {id:'attendance',icon:'✓',label:'Attendance',badge:2},
+  {section:'Finance'},
+  {id:'fees',icon:'₹',label:'Fees & Invoices',badge:8},
+  {id:'whatsapp',icon:'◈',label:'WhatsApp Hub'},
+  {section:'Events & Team'},
+  {id:'workshops',icon:'⬡',label:'Events & Projects'},
+  {id:'certificates',icon:'◇',label:'Certificates',badge:12},
+  {id:'team-pay',icon:'◉',label:'Team & Pay'},
+  {id:'roster',icon:'⬜',label:'Leave & Roster'},
+  {section:'Growth'},
+  {id:'leads',icon:'◎',label:'Leads'},
+  {id:'reports',icon:'⬡',label:'Reports & Exports'},
+  {id:'settings',icon:'⚙',label:'Settings'},
+];
+const INSTRUCTOR_NAV = [
+  {section:'My Studio'},
+  {id:'instr-dashboard',icon:'⬡',label:'My Dashboard'},
+  {id:'instr-classes',icon:'◎',label:'Today\'s Classes'},
+  {id:'instr-attendance',icon:'✓',label:'Mark Attendance'},
+  {section:'Communication'},
+  {id:'instr-announcements',icon:'◈',label:'Announcements'},
+  {id:'instr-issue',icon:'!',label:'Issue Report'},
+  {section:'Personal'},
+  {id:'instr-leave',icon:'⬜',label:'Availability / Leave'},
+  {id:'instr-payslips',icon:'₹',label:'Payslips & History'},
+  {id:'instr-voucher',icon:'📄',label:'Payment Voucher'},
+];
+
+let currentRole='owner', currentScreen='dashboard';
+
+function loginAs(role){
+  currentRole=role;
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  buildSidebar();
+  if(role==='owner'){ updateUserInfo('Priya Sharma','PS','Owner / Admin'); showScreen('dashboard'); }
+  else { updateUserInfo('Ravi Kumar','RK','Instructor'); showScreen('instr-dashboard'); }
+  document.getElementById('switch-'+role).classList.add('active');
+  document.getElementById('switch-'+(role==='owner'?'instructor':'owner')).classList.remove('active');
+}
+function updateUserInfo(name,initials,role){
+  document.getElementById('user-name').textContent=name;
+  document.getElementById('user-role-label').textContent=role;
+  document.getElementById('user-avatar').textContent=initials;
+  document.getElementById('topbar-avatar').textContent=initials;
+}
+function switchRole(role){
+  if(role===currentRole) return;
+  currentRole=role;
+  document.getElementById('switch-owner').classList.toggle('active',role==='owner');
+  document.getElementById('switch-instructor').classList.toggle('active',role==='instructor');
+  if(role==='owner'){ updateUserInfo('Priya Sharma','PS','Owner / Admin'); buildSidebar(); showScreen('dashboard'); }
+  else { updateUserInfo('Ravi Kumar','RK','Instructor'); buildSidebar(); showScreen('instr-dashboard'); }
+}
+function buildSidebar(){
+  const nav=document.getElementById('sidebar-nav');
+  const items=currentRole==='owner'?OWNER_NAV:INSTRUCTOR_NAV;
+  nav.innerHTML='';
+  items.forEach(item=>{
+    if(item.section){ const s=document.createElement('div'); s.className='nav-section'; s.innerHTML=`<div class="nav-section-label">${item.section}</div>`; nav.appendChild(s); }
+    else {
+      const el=document.createElement('div');
+      el.className='nav-item'+(item.id===currentScreen?' active':'');
+      el.id='nav-'+item.id;
+      el.innerHTML=`<span class="nav-icon">${item.icon}</span><span>${item.label}</span>${item.badge?`<span class="nav-badge">${item.badge}</span>`:''}`;
+      el.onclick=()=>showScreen(item.id);
+      nav.appendChild(el);
+    }
+  });
+}
+function showScreen(id){
+  currentScreen=id;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const navEl=document.getElementById('nav-'+id);
+  if(navEl) navEl.classList.add('active');
+  const titles={
+    'dashboard':'Dashboard','guided-setup':'Guided Setup','announcements':'Announcements',
+    'programs':'Programs & Batches','smart-import':'Smart Import','customers':'Customers',
+    'attendance':'Attendance','fees':'Fees & Invoices','whatsapp':'WhatsApp Hub',
+    'workshops':'Events & Projects','certificates':'Certificate Generator','team-pay':'Team & Pay',
+    'roster':'Leave & Roster','leads':'Leads','reports':'Reports & Exports','settings':'Settings',
+    'instr-dashboard':'My Dashboard','instr-classes':'Today\'s Classes','instr-attendance':'Mark Attendance',
+    'instr-announcements':'Announcements','instr-issue':'Issue Report','instr-leave':'Availability / Leave',
+    'instr-payslips':'Payslips & History','instr-voucher':'Payment Voucher'
+  };
+  const subs={'dashboard':'What needs your attention today?','customers':'All enrolled customers & clients','fees':'Manual payment tracking','attendance':'Batch attendance overview','instr-attendance':'Mark today\'s class attendance'};
+  document.getElementById('topbar-title').textContent=titles[id]||id;
+  document.getElementById('topbar-sub').textContent=subs[id]||'Apex Dance & Fitness Studio';
+  const content=document.getElementById('page-content');
+  const fn=SCREENS[id];
+  content.innerHTML=fn?fn():`<div class="empty-state"><div class="empty-icon">🚧</div><h4>Coming soon</h4><p>This screen is being built.</p></div>`;
+  if(SCREEN_INIT[id]) SCREEN_INIT[id]();
+}
+
+function toast(msg,type=''){
+  const tc=document.getElementById('toast-container');
+  const t=document.createElement('div'); t.className='toast '+type; t.textContent=msg; tc.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+function openModal(html){
+  closeAllPanels();
+  const o=document.createElement('div'); o.className='modal-overlay'; o.id='active-modal'; o.innerHTML=html; document.body.appendChild(o);
+  o.addEventListener('click',e=>{if(e.target===o) closeModal();});
+}
+function closeModal(){ const m=document.getElementById('active-modal'); if(m) m.remove(); }
+function openPanel(html){
+  let p=document.getElementById('active-panel'); if(p) p.remove();
+  p=document.createElement('div'); p.className='side-panel'; p.id='active-panel'; p.innerHTML=html; document.body.appendChild(p);
+  document.getElementById('panel-overlay').classList.remove('hidden');
+  setTimeout(()=>p.classList.add('open'),10);
+}
+function closePanel(){ const p=document.getElementById('active-panel'); if(p){p.classList.remove('open'); setTimeout(()=>p.remove(),300);} document.getElementById('panel-overlay').classList.add('hidden'); }
+function closeAllPanels(){ closePanel(); }
+
+// ============================================================
+// SCREENS
+// ============================================================
+const SCREENS={}, SCREEN_INIT={};
+
+// ----------- DASHBOARD -----------
+SCREENS['dashboard']=()=>`
+<div class="stat-grid">
+  <div class="stat-card terracotta"><div class="stat-label">Active Customers</div><div class="stat-value">87</div><div class="stat-sub">5 new this month</div></div>
+  <div class="stat-card amber"><div class="stat-label">Pending Dues</div><div class="stat-value" style="color:var(--amber)">₹38,400</div><div class="stat-sub">8 customers overdue</div></div>
+  <div class="stat-card blue"><div class="stat-label">Attendance Pending</div><div class="stat-value" style="color:var(--blue)">2</div><div class="stat-sub">Batches for today</div></div>
+  <div class="stat-card sage"><div class="stat-label">Active Events</div><div class="stat-value" style="color:var(--sage)">1</div><div class="stat-sub">Summer Workshop · 18 May</div></div>
+</div>
+<div class="section-grid thirds">
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><h3>Today's Action List</h3><span class="tag tag-red">5 items</span></div>
+      <div class="card-body" style="padding:12px 16px;">
+        <div class="action-list">
+          <div class="action-item" onclick="showScreen('fees');toast('Viewing overdue fees')"><div class="action-dot red"></div><div class="action-item-text">Overdue fees to follow up</div><div class="action-item-count">8 customers</div><div class="action-arrow">›</div></div>
+          <div class="action-item" onclick="showScreen('attendance')"><div class="action-dot amber"></div><div class="action-item-text">Attendance not submitted</div><div class="action-item-count">2 batches</div><div class="action-arrow">›</div></div>
+          <div class="action-item" onclick="showScreen('workshops')"><div class="action-dot blue"></div><div class="action-item-text">Workshop dues pending</div><div class="action-item-count">5 participants</div><div class="action-arrow">›</div></div>
+          <div class="action-item" onclick="showScreen('certificates')"><div class="action-dot blue"></div><div class="action-item-text">Certificates to generate</div><div class="action-item-count">12 pending</div><div class="action-arrow">›</div></div>
+          <div class="action-item" onclick="showScreen('team-pay')"><div class="action-dot amber"></div><div class="action-item-text">Instructor pay pending</div><div class="action-item-count">3 instructors</div><div class="action-arrow">›</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Quick Actions</h3></div>
+      <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 16px;">
+        <button class="btn btn-secondary" style="justify-content:center;font-size:12px;" onclick="showScreen('smart-import')">＋ Import Customers</button>
+        <button class="btn btn-secondary" style="justify-content:center;font-size:12px;" onclick="showScreen('fees')">₹ Send Reminders</button>
+        <button class="btn btn-secondary" style="justify-content:center;font-size:12px;" onclick="showScreen('attendance')">✓ Mark Attendance</button>
+        <button class="btn btn-secondary" style="justify-content:center;font-size:12px;" onclick="showScreen('announcements')">📢 Announcements</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><h3>Upcoming Event</h3></div>
+      <div class="card-body">
+        <div style="font-weight:600;font-size:14px;margin-bottom:4px;">Summer Dance Workshop</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">18–20 May 2025 · 3 days</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <div style="flex:1;background:var(--cream);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:18px;font-weight:700;">28</div><div style="font-size:10px;color:var(--text-muted);">Participants</div></div>
+          <div style="flex:1;background:var(--sage-light);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:16px;font-weight:700;color:var(--sage);">₹32K</div><div style="font-size:10px;color:var(--text-muted);">Collected</div></div>
+          <div style="flex:1;background:var(--amber-light);border-radius:8px;padding:10px;text-align:center;"><div style="font-size:16px;font-weight:700;color:var(--amber);">₹14K</div><div style="font-size:10px;color:var(--text-muted);">Pending</div></div>
+        </div>
+        <button class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;" onclick="showScreen('workshops')">View Event →</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Recent Activity</h3></div>
+      <div class="card-body" style="padding:8px 16px;">
+        <div class="activity-list">
+          <div class="activity-item"><div class="activity-icon" style="background:var(--sage-light);">₹</div><div class="activity-text"><strong>Payment received — Ananya Deshmukh</strong><span>₹2,500 · Bollywood Dance · 8 May</span></div></div>
+          <div class="activity-item"><div class="activity-icon" style="background:var(--blue-light);">✓</div><div class="activity-text"><strong>Attendance marked — Zumba Evening</strong><span>Neha Joshi · 8 May · 14/14</span></div></div>
+          <div class="activity-item"><div class="activity-icon" style="background:var(--terracotta-light);">◈</div><div class="activity-text"><strong>Reminder sent — Rohan Mehta</strong><span>Fee overdue · WhatsApp · 7 May</span></div></div>
+          <div class="activity-item"><div class="activity-icon" style="background:var(--amber-light);">+</div><div class="activity-text"><strong>New lead — Tanvi Bhat</strong><span>Instagram · Zumba interest · 7 May</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+// ----------- GUIDED SETUP -----------
+SCREENS['guided-setup']=()=>`
+<div style="max-width:680px;margin:0 auto;">
+  <div style="margin-bottom:24px;">
+    <h3 class="serif" style="font-size:22px;margin-bottom:4px;">Set up your studio</h3>
+    <p style="color:var(--text-muted);font-size:13px;">Complete these steps to get started.</p>
+    <div style="margin-top:16px;background:var(--cream-dark);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:12px;">
+      <div style="flex:1;"><div style="font-size:12px;font-weight:600;margin-bottom:4px;">Setup Progress</div><div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div></div>
+      <div style="font-size:13px;font-weight:600;color:var(--terracotta);">3/5 done</div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    ${renderSetupStep(1,'Studio Profile','done','Your studio name, city, and contact details.',`<div class="form-row"><div class="form-group"><label>Studio Name</label><input value="Apex Dance &amp; Fitness Studio"></div><div class="form-group"><label>City</label><input value="Pune"></div></div><div class="form-row"><div class="form-group"><label>Owner Name</label><input value="Priya Sharma"></div><div class="form-group"><label>Contact Phone</label><input value="9800012345"></div></div><div class="form-group"><label>Address</label><input value="123 FC Road, Shivajinagar, Pune 411005"></div>`)}
+    ${renderSetupStep(2,'Payment Settings','done','UPI ID and QR code for manual payment tracking.',`<div class="form-group"><label>UPI ID</label><input value="apexdance@upi"></div><div style="border:2px dashed var(--cream-border);border-radius:var(--radius);padding:20px;text-align:center;color:var(--text-muted);font-size:13px;cursor:pointer;" onclick="toast('QR upload ready in final build')"><div style="font-size:24px;margin-bottom:6px;">⬆</div><div>Upload QR Code image</div><div style="font-size:11px;margin-top:2px;">PNG or JPG · Shows on invoices</div></div>`)}
+    ${renderSetupStep(3,'Programs & Batches','done','Add your class programs and batch timings.',`<div style="background:var(--cream);border-radius:8px;padding:12px;font-size:13px;color:var(--text-secondary);margin-bottom:10px;">✓ 5 programs added · 5 batches created</div><button class="btn btn-secondary btn-sm" onclick="showScreen('programs')">Manage Programs →</button>`)}
+    ${renderSetupStep(4,'Import Customers','active','Add your existing customers using Smart Paste.',`<div style="background:var(--cream);border-radius:8px;padding:12px;font-size:13px;color:var(--text-secondary);margin-bottom:10px;">87 customers currently in your studio.</div><button class="btn btn-primary btn-sm" onclick="showScreen('smart-import')">Open Smart Import →</button>`)}
+    ${renderSetupStep(5,'First WhatsApp Reminder','pending','Set up your first fee reminder message.',`<div class="form-group"><label>Reminder Template</label><textarea>Hi {name}, your fee of ₹{amount} for {batch} is due on {date}. Please pay via UPI: apexdance@upi. Thank you! – Apex Dance Studio</textarea></div><button class="btn btn-primary btn-sm" onclick="toast('Template saved','success')">Save Template</button>`)}
+  </div>
+</div>`;
+function renderSetupStep(num,title,state,desc,content){
+  const icons={done:'✓',active:'◉',pending:`${num}`};
+  const colors={done:'var(--sage)',active:'var(--terracotta)',pending:'var(--text-muted)'};
+  const tagHtml=state==='done'?`<span class="tag tag-green">Done</span>`:state==='active'?`<span class="tag tag-amber">In Progress</span>`:`<span class="tag tag-gray">Pending</span>`;
+  return `<div class="card"><div class="card-header" style="cursor:pointer;" onclick="toggleStep(${num})"><div style="display:flex;align-items:center;gap:12px;"><div style="width:28px;height:28px;border-radius:50%;background:${colors[state]};color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">${icons[state]}</div><div><div style="font-weight:600;font-size:14px;">${title}</div><div style="font-size:11px;color:var(--text-muted);">${desc}</div></div></div><div style="display:flex;align-items:center;gap:8px;">${tagHtml}<span style="color:var(--text-muted);">›</span></div></div><div class="card-body" id="step-body-${num}" style="${state==='active'?'':'display:none'}">${content}</div></div>`;
+}
+SCREEN_INIT['guided-setup']=()=>{ window.toggleStep=(n)=>{ const b=document.getElementById('step-body-'+n); b.style.display=b.style.display==='none'?'':'none'; }; };
+
+// ----------- ANNOUNCEMENTS -----------
+SCREENS['announcements']=()=>`
+<div class="section-grid thirds">
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><h3>Send Announcement</h3></div>
+      <div class="card-body">
+        <div class="form-group"><label>Message Type</label>
+          <select id="ann-type"><option>Class Cancelled</option><option>Holiday Reminder</option><option>Fee Reminder</option><option>Event Reminder</option><option>General Announcement</option></select>
+        </div>
+        <div class="form-group"><label>Send To</label>
+          <select id="ann-target" onchange="updateAnnPreview()">
+            <option>All Customers</option>
+            <option>Batch — Bollywood Dance Morning</option>
+            <option>Batch — Zumba Fitness Evening</option>
+            <option>Batch — Power Yoga Morning</option>
+            <option>Batch — Kids Hip-Hop</option>
+            <option>Program — Bollywood Dance</option>
+            <option>Instructors Team</option>
+            <option>Workshop Participants — Summer Dance</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Your Message</label><textarea id="ann-msg" rows="4" oninput="updateAnnPreview()">Hi everyone! Please note that tomorrow's class (10 May) is cancelled due to a studio event. Classes resume as usual from Monday. Apologies for the inconvenience. – Apex Dance Studio</textarea></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="openAnnModal()">Preview &amp; Send</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header"><h3>Sent History</h3></div>
+      <div class="card-body" style="padding:10px 16px;">
+        ${[
+          ['All Customers','Holiday reminder','7 May','Sent'],
+          ['Bollywood Dance Morning','Fee reminder','5 May','Sent'],
+          ['Instructors Team','Workshop briefing','4 May','Sent'],
+          ['Zumba Evening','Class reschedule','2 May','Sent'],
+        ].map(([t,m,d,s])=>`<div style="padding:10px 0;border-bottom:1px solid var(--cream-border);font-size:12px;"><div style="font-weight:600;">${m}</div><div style="color:var(--text-muted);">${t} · ${d}</div></div>`).join('')}
+      </div>
+    </div>
+  </div>
+</div>`;
+SCREEN_INIT['announcements']=()=>{
+  window.updateAnnPreview=()=>{};
+  window.openAnnModal=()=>{
+    const msg=document.getElementById('ann-msg').value;
+    const target=document.getElementById('ann-target').value;
+    openModal(`<div class="modal modal-lg"><div class="modal-header"><h3>Preview Announcement</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+    <div class="modal-body">
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">SENDING TO</div>
+      <div style="font-size:13px;margin-bottom:14px;">${target}</div>
+      <div style="background:var(--cream);border-radius:12px;padding:16px;margin-bottom:12px;">
+        <div class="wa-bubble">${msg}</div>
+        <div class="wa-time">9 May 2025, 10:30 AM</div>
+      </div>
+      <div style="background:var(--cream-dark);border-radius:8px;padding:10px;font-size:12px;color:var(--text-muted);">Studio Set Go Lite uses manual WhatsApp send. Click Open WhatsApp, then press Send in the app.</div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-secondary" onclick="closeModal();toast('Marked as sent')">Mark Sent</button><button class="btn btn-whatsapp" onclick="closeModal();toast('Opening WhatsApp...')">Open WhatsApp ↗</button></div>
+    </div>`);
+  };
+};
+
+// ----------- PROGRAMS & BATCHES -----------
+SCREENS['programs']=()=>`
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+  <div class="filter-tab-group">
+    <button class="filter-tab active" onclick="switchProgTab(this,'batches-v')">Batches</button>
+    <button class="filter-tab" onclick="switchProgTab(this,'programs-v')">Programs</button>
+    <button class="filter-tab" onclick="switchProgTab(this,'holidays-v')">Holidays &amp; Closures</button>
+  </div>
+  <button class="btn btn-primary btn-sm" onclick="openAddBatchModal()">＋ Add Batch</button>
+</div>
+<div id="batches-v">
+  <div class="card"><div class="table-wrapper"><table>
+    <thead><tr><th>Batch</th><th>Days / Time</th><th>Instructor</th><th>Enrolled</th><th>Fee</th><th>Cycle</th><th></th></tr></thead>
+    <tbody>${DEMO.batches.map(b=>`<tr><td><div style="font-weight:500;">${b.name}</div><div style="font-size:11px;color:var(--text-muted);">${b.program}</div></td><td><div>${b.days}</div><div style="font-size:11px;color:var(--text-muted);">${b.time}</div></td><td>${b.instructor}</td><td>${b.enrolled}<span style="color:var(--text-muted);font-size:11px;">/${b.capacity}</span></td><td style="font-weight:600;">₹${b.fee.toLocaleString()}</td><td>${b.cycle}</td><td><button class="btn btn-secondary btn-sm" onclick="openEditBatchModal(${b.id})">Edit</button></td></tr>`).join('')}</tbody>
+  </table></div></div>
+</div>
+<div id="programs-v" class="hidden">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+    ${['Bollywood Dance','Zumba Fitness','Power Yoga','Kids Hip-Hop','Karate Basics'].map((p,i)=>`<div class="card"><div class="card-body"><div style="font-weight:600;font-size:14px;margin-bottom:6px;">${p}</div><div style="font-size:12px;color:var(--text-muted);">${[1,2,1,1,1][i]} batch · ${[12,14,10,9,11][i]} customers</div><button class="btn btn-ghost btn-sm" style="margin-top:8px;padding-left:0;" onclick="toast('Program settings')">Edit →</button></div></div>`).join('')}
+    <div class="card" style="border:2px dashed var(--cream-border);cursor:pointer;" onclick="toast('Add new program')"><div class="card-body" style="display:flex;align-items:center;justify-content:center;height:80px;color:var(--text-muted);"><div style="text-align:center;"><div style="font-size:20px;">＋</div><div style="font-size:12px;">Add Program</div></div></div></div>
+  </div>
+</div>
+<div id="holidays-v" class="hidden">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="openHolidayModal()">＋ Add Holiday / Closure</button></div>
+  <div class="card"><div class="table-wrapper"><table>
+    <thead><tr><th>Name</th><th>Date(s)</th><th>Affected Batch</th><th>Reason</th><th>Make-up Class</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td style="font-weight:500;">Eid Holiday</td><td>31 Mar 2025</td><td>All Batches</td><td>Public Holiday</td><td><span class="tag tag-blue">+1 class on 5 Apr</span></td><td><span class="tag tag-green">Done</span></td></tr>
+      <tr><td style="font-weight:500;">Studio Repair</td><td>12–13 Apr 2025</td><td>All Batches</td><td>Flooring work</td><td><span class="tag tag-amber">Pending</span></td><td><span class="tag tag-amber">Scheduled</span></td></tr>
+      <tr><td style="font-weight:500;">Instructor Leave</td><td>9 May 2025</td><td>Karate Basics</td><td>Meera Iyer unavailable</td><td><span class="tag tag-gray">Leave as is</span></td><td><span class="tag tag-green">Done</span></td></tr>
+    </tbody>
+  </table></div></div>
+</div>`;
+SCREEN_INIT['programs']=()=>{
+  window.switchProgTab=(el,viewId)=>{ document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); ['batches-v','programs-v','holidays-v'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==viewId)); };
+  window.openAddBatchModal=()=>openModal(`<div class="modal modal-lg"><div class="modal-header"><h3>Add New Batch</h3><button class="close-btn" onclick="closeModal()">×</button></div><div class="modal-body"><div class="form-row"><div class="form-group"><label>Batch Name</label><input placeholder="e.g. Bollywood Dance - Evening"></div><div class="form-group"><label>Program</label><select><option>Bollywood Dance</option><option>Zumba Fitness</option><option>Power Yoga</option><option>Kids Hip-Hop</option><option>Karate Basics</option></select></div></div><div class="form-row"><div class="form-group"><label>Instructor</label><select><option>Ravi Kumar</option><option>Neha Joshi</option><option>Aamir Khan</option><option>Meera Iyer</option></select></div><div class="form-group"><label>Capacity</label><input type="number" value="15"></div></div><div class="form-row"><div class="form-group"><label>Days</label><input value="Mon, Wed, Fri"></div><div class="form-group"><label>Timings</label><input value="6:00–7:00 PM"></div></div><div class="form-row"><div class="form-group"><label>Monthly Fee (₹)</label><input type="number" value="2000"></div><div class="form-group"><label>Fee Cycle</label><select><option>Monthly</option><option>Quarterly</option><option>Per Class</option></select></div></div><div class="form-group"><label>WhatsApp Group Link</label><input placeholder="https://chat.whatsapp.com/..."></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('Batch created','success')">Create Batch</button></div></div>`);
+  window.openEditBatchModal=(id)=>{ const b=DEMO.batches.find(x=>x.id===id); openModal(`<div class="modal modal-lg"><div class="modal-header"><h3>Edit — ${b.name}</h3><button class="close-btn" onclick="closeModal()">×</button></div><div class="modal-body"><div class="form-row"><div class="form-group"><label>Batch Name</label><input value="${b.name}"></div><div class="form-group"><label>Instructor</label><select><option>${b.instructor}</option><option>Ravi Kumar</option><option>Neha Joshi</option></select></div></div><div class="form-row"><div class="form-group"><label>Days</label><input value="${b.days}"></div><div class="form-group"><label>Timings</label><input value="${b.time}"></div></div><div class="form-row"><div class="form-group"><label>Monthly Fee (₹)</label><input value="${b.fee}"></div><div class="form-group"><label>Capacity</label><input value="${b.capacity}"></div></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('Batch updated','success')">Save Changes</button></div></div>`); };
+  window.openHolidayModal=()=>openModal(`<div class="modal modal-lg"><div class="modal-header"><h3>Add Holiday / Closure</h3><button class="close-btn" onclick="closeModal()">×</button></div><div class="modal-body"><div class="form-row"><div class="form-group"><label>Name</label><input placeholder="e.g. Diwali Holiday"></div><div class="form-group"><label>Reason</label><select><option>Public Holiday</option><option>Festival</option><option>Studio Repair</option><option>Instructor Unavailable</option><option>Weather Issue</option><option>Local Event</option><option>Other</option></select></div></div><div class="form-row"><div class="form-group"><label>Start Date</label><input type="date"></div><div class="form-group"><label>End Date</label><input type="date"></div></div><div class="form-group"><label>Affected Batch / Program</label><select><option>All Batches</option>${DEMO.batches.map(b=>`<option>${b.name}</option>`).join('')}</select></div><div class="form-group"><label>Make-up Class</label><select id="makeup-sel" onchange="showMakeupFields(this.value)"><option value="no">Leave as is — no make-up</option><option value="yes">Add extra class to cover missed class</option></select></div><div id="makeup-fields" class="hidden"><div class="form-group" style="margin-top:8px;"><label>Make-up Date</label><input type="date"></div><div style="background:var(--cream);border-radius:8px;padding:10px;font-size:12px;color:var(--text-secondary);">Original end date: 31 May 2025 → Updated end date: 7 Jun 2025 · 1 missed class · 1 make-up class added</div></div><div class="form-group"><label>Notes</label><textarea placeholder="Any additional notes for instructors or students..."></textarea></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('Holiday recorded','success')">Save</button></div></div>`);
+  window.showMakeupFields=(v)=>{ const f=document.getElementById('makeup-fields'); if(f) f.classList.toggle('hidden',v!=='yes'); };
+};
+
+// ----------- SMART IMPORT -----------
+SCREENS['smart-import']=()=>`
+<div style="max-width:760px;">
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-body">
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Paste a list of customers or event participants from WhatsApp, Excel, or any text format. Studio Set Go will parse the data and show a preview before importing.</p>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group"><label>Import Into</label><select><option>Batch — Bollywood Dance Morning</option><option>Batch — Zumba Fitness Evening</option><option>Batch — Power Yoga Morning</option><option>Event — Summer Dance Workshop</option></select></div>
+        <div class="form-group"><label>Columns to detect</label><select><option>Name, Phone, Emergency Contact</option><option>Name, Phone, Fee</option><option>Name, Phone, Contact, Fee</option></select></div>
+      </div>
+      <div class="form-group"><label>Paste your data here</label>
+        <textarea class="paste-box" id="paste-input" placeholder="Example:&#10;Ananya Deshmukh, 9823012345, Emergency: 9823098765&#10;Rohan Mehta | 9765432100 | 1800&#10;Priya Kulkarni 9812345678&#10;&#10;Works with WhatsApp message format, Excel copy-paste, or comma-separated lists."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="parsePaste()">Parse &amp; Preview →</button>
+    </div>
+  </div>
+  <div id="parse-preview" class="hidden">
+    <div class="card">
+      <div class="card-header"><h3>Preview — 5 records found</h3><div style="display:flex;gap:8px;"><span class="parse-badge ready">✓ 3 Ready</span><span class="parse-badge dup">⚠ 1 Duplicate</span><span class="parse-badge err">✗ 1 Missing phone</span></div></div>
+      <div class="table-wrapper"><table>
+        <thead><tr><th><input type="checkbox" checked></th><th>Name</th><th>Phone</th><th>Emergency Contact</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><input type="checkbox" checked></td><td>Ananya Deshmukh</td><td>9823012345</td><td>9823098765</td><td><span class="parse-badge ready">Ready</span></td></tr>
+          <tr><td><input type="checkbox" checked></td><td>Rohan Mehta</td><td>9765432100</td><td>—</td><td><span class="parse-badge ready">Ready</span></td></tr>
+          <tr style="opacity:0.6;"><td><input type="checkbox"></td><td>Kavya Nair</td><td>9876543219</td><td>9876543200</td><td><span class="parse-badge dup">Duplicate</span></td></tr>
+          <tr><td><input type="checkbox" checked></td><td>Ishaan Sharma</td><td>8765432109</td><td>—</td><td><span class="parse-badge ready">Ready</span></td></tr>
+          <tr style="opacity:0.6;"><td><input type="checkbox"></td><td>Meena Pillai</td><td>—</td><td>—</td><td><span class="parse-badge err">Missing phone</span></td></tr>
+        </tbody>
+      </table></div>
+      <div style="padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--cream-border);">
+        <div style="font-size:13px;color:var(--text-muted);">3 records selected for import</div>
+        <button class="btn btn-primary" onclick="confirmImport()">Confirm Import</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+SCREEN_INIT['smart-import']=()=>{
+  window.parsePaste=()=>{ document.getElementById('parse-preview').classList.remove('hidden'); toast('Parsed 5 records from your list','success'); };
+  window.confirmImport=()=>{ document.getElementById('parse-preview').classList.add('hidden'); document.getElementById('paste-input').value=''; toast('3 customers imported successfully','success'); };
+};
+
+// ----------- CUSTOMERS -----------
+SCREENS['customers']=()=>`
+<div class="filter-bar">
+  <input class="search-input" placeholder="🔍 Search customers...">
+  <select class="filter-select"><option value="">All Batches</option>${DEMO.batches.map(b=>`<option>${b.name}</option>`).join('')}</select>
+  <div class="filter-tab-group">
+    <button class="filter-tab active" onclick="setCustFilter(this,'')">All</button>
+    <button class="filter-tab" onclick="setCustFilter(this,'Paid')">Paid</button>
+    <button class="filter-tab" onclick="setCustFilter(this,'Pending')">Pending</button>
+    <button class="filter-tab" onclick="setCustFilter(this,'Overdue')">Overdue</button>
+  </div>
+  <button class="btn btn-primary btn-sm" onclick="openAddCustModal()" style="margin-left:auto;">＋ Add Customer</button>
+</div>
+<div class="card">
+  <div class="table-wrapper"><table>
+    <thead><tr><th>Customer</th><th>Batch</th><th>Phone</th><th>Enrollment</th><th>Next Due</th><th>Status</th><th></th></tr></thead>
+    <tbody>${DEMO.customers.map(s=>{
+      const col={Paid:'tag-green',Pending:'tag-amber',Partial:'tag-blue',Overdue:'tag-red'};
+      return `<tr onclick="openCustPanel(${s.id})"><td style="font-weight:500;">${s.name}</td><td style="font-size:12px;color:var(--text-muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.batch}</td><td style="font-size:12px;">${s.phone}</td><td><span class="tag tag-gray" style="font-size:10px;">${s.enrollModel}</span></td><td style="font-size:12px;">${s.due}</td><td><span class="tag ${col[s.status]||'tag-gray'}">${s.status}</span></td><td onclick="event.stopPropagation()"><button class="btn btn-secondary btn-sm" onclick="openCustPanel(${s.id})">View</button></td></tr>`;
+    }).join('')}</tbody>
+  </table></div>
+</div>`;
+SCREEN_INIT['customers']=()=>{
+  window.setCustFilter=(el,val)=>{ document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); };
+  window.openAddCustModal=()=>openModal(`<div class="modal modal-lg"><div class="modal-header"><h3>Add Customer / Client</h3><button class="close-btn" onclick="closeModal()">×</button></div><div class="modal-body"><div class="form-row"><div class="form-group"><label>Customer / Student Name</label><input placeholder="Full name"></div><div class="form-group"><label>Phone Number</label><input placeholder="9XXXXXXXXX"></div></div><div class="form-row"><div class="form-group"><label>Emergency Contact</label><input placeholder="Parent/Guardian phone"></div><div class="form-group"><label>Assign Batch</label><select><option>— Select Batch —</option>${DEMO.batches.map(b=>`<option>${b.name}</option>`).join('')}</select></div></div><div class="form-row"><div class="form-group"><label>Enrollment Model</label><select id="add-enroll-model" onchange="toggleEnrollFields(this.value)"><option value="Batch-based">Batch-based</option><option value="Rolling">Rolling / Open Enrollment</option></select></div><div class="form-group"><label>Customer Type</label><select><option>Regular</option><option>Trial</option><option>Workshop-only</option><option>Personal Training</option></select></div></div><div id="enroll-batch-fields"><div class="form-row"><div class="form-group"><label>Batch Start Date</label><input type="date" value="2025-05-01"></div><div class="form-group"><label>Batch End Date</label><input type="date" value="2025-05-31"></div></div></div><div id="enroll-rolling-fields" class="hidden"><div class="form-row"><div class="form-group"><label>Joining Date</label><input type="date"></div><div class="form-group"><label>Coverage Period</label><select><option>Monthly (30 days from joining)</option><option>Quarterly</option><option>Custom</option></select></div></div></div><div class="form-group"><label>Fee Cycle</label><select><option>Monthly</option><option>Quarterly</option><option>Per Class</option></select></div><div class="form-group"><label>Notes / Tags</label><input placeholder="e.g. Scholarship, Corporate, Kids"></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('Customer added','success')">Add Customer</button></div></div>`);
+  window.toggleEnrollFields=(v)=>{ document.getElementById('enroll-batch-fields').classList.toggle('hidden',v==='Rolling'); document.getElementById('enroll-rolling-fields').classList.toggle('hidden',v!=='Rolling'); };
+  window.openCustPanel=(id)=>{
+    const s=DEMO.customers.find(x=>x.id===id);
+    const col={Paid:'tag-green',Pending:'tag-amber',Partial:'tag-blue',Overdue:'tag-red'};
+    openPanel(`<div class="side-panel-header"><div><div style="font-weight:600;font-size:16px;">${s.name}</div><div style="font-size:12px;color:var(--text-muted);">${s.batch}</div></div><button class="close-btn" onclick="closePanel()">×</button></div>
+    <div class="side-panel-body">
+      <div style="display:flex;gap:8px;margin-bottom:16px;"><span class="tag ${col[s.status]}">${s.status}</span><span class="tag tag-gray">${s.enrollModel}</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+        ${[['Phone',s.phone],['Emergency Contact',s.guardian],['Joining Date',s.joining],['Fee',`₹${s.fee.toLocaleString()}`]].map(([l,v])=>`<div style="background:var(--cream);border-radius:8px;padding:10px;"><div style="font-size:10px;font-weight:600;color:var(--text-muted);margin-bottom:2px;">${l.toUpperCase()}</div><div style="font-size:13px;font-weight:500;">${v}</div></div>`).join('')}
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">ENROLLMENT MODEL</div>
+      <div style="background:var(--blue-light);border-radius:8px;padding:10px;margin-bottom:12px;font-size:13px;">
+        <strong>${s.enrollModel}</strong><br>
+        <span style="color:var(--text-muted);font-size:12px;">${s.enrollModel==='Batch-based'?'Follows batch start/end dates. Renewal on batch cycle.':'Coverage from joining date. Next due based on joining date cycle.'}</span>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">COVERAGE PERIOD</div>
+      <div style="background:var(--cream);border-radius:8px;padding:10px;margin-bottom:12px;font-size:13px;">${s.coverageFrom} – ${s.coverageTo}<br><span style="color:var(--text-muted);font-size:11px;">Next due: ${s.due}</span></div>
+      ${s.notes?`<div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">NOTES</div><div style="background:var(--cream);border-radius:8px;padding:10px;font-size:13px;margin-bottom:14px;">${s.notes}</div>`:''}
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" onclick="toast('Reminder sent to ${s.name}','success')">Send Fee Reminder</button>
+        <button class="btn btn-secondary" onclick="toast('Opening invoice preview')">Preview Invoice</button>
+        <button class="btn btn-ghost" onclick="toast('Edit mode')">Edit Customer</button>
+      </div>
+    </div>`);
+  };
+};
+
+// ----------- ATTENDANCE -----------
+SCREENS['attendance']=()=>`
+<div class="filter-tab-group" style="margin-bottom:16px;">
+  <button class="filter-tab active" onclick="switchAttTab(this,'att-sheet')">Attendance Sheet</button>
+  <button class="filter-tab" onclick="switchAttTab(this,'att-low')">Low Attendance</button>
+</div>
+<div id="att-sheet">
+  <div class="filter-bar">
+    <select class="filter-select" id="att-batch-sel" onchange="renderAttTable()">
+      ${DEMO.batches.map(b=>`<option value="${b.name}">${b.name}</option>`).join('')}
+    </select>
+    <input type="date" class="filter-select" value="2025-05-09">
+    <div style="margin-left:auto;display:flex;gap:8px;">
+      <span class="tag tag-amber" id="att-pending-badge">Not Submitted</span>
+      <button class="btn btn-secondary btn-sm" onclick="toast('Draft saved')">Save Draft</button>
+      <button class="btn btn-primary btn-sm" onclick="submitAttendance()">Submit Attendance</button>
+    </div>
+  </div>
+  <div class="section-grid thirds" style="margin-bottom:0;">
+    <div class="card"><div class="card-header"><h3>Attendance Sheet</h3><span id="att-summary" style="font-size:12px;color:var(--text-muted);">5 students</span></div><div class="table-wrapper"><table id="att-table"><thead><tr><th>#</th><th>Customer</th><th>Status</th></tr></thead><tbody id="att-tbody"></tbody></table></div></div>
+    <div><div class="card" style="margin-bottom:12px;"><div class="card-body"><div style="font-size:13px;font-weight:600;margin-bottom:10px;">Today's Summary</div><div id="att-stats" style="display:flex;flex-direction:column;gap:6px;"></div></div></div><div class="card"><div class="card-header"><h3>Completion Status</h3></div><div class="card-body" style="font-size:12px;">${DEMO.batches.map(b=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--cream-border);"><span>${b.name.split(' - ')[0]}</span><span class="tag ${['tag-green','tag-amber','tag-green','tag-amber','tag-green'][DEMO.batches.indexOf(b)]}">${['Done','Pending','Done','Pending','Done'][DEMO.batches.indexOf(b)]}</span></div>`).join('')}</div></div></div>
+  </div>
+</div>
+<div id="att-low" class="hidden">
+  <div class="card">
+    <div class="card-header"><h3>⚠ Low Attendance — Needs Follow-up</h3><span style="font-size:12px;color:var(--text-muted);">Customers with ≥ 3 missed classes</span></div>
+    <div class="table-wrapper"><table>
+      <thead><tr><th>Customer</th><th>Batch</th><th>Missed</th><th>Last Attended</th><th>Phone</th><th>Follow-up</th><th></th></tr></thead>
+      <tbody>
+        ${[
+          ['Siddharth More','Bollywood Dance','5/8','22 Apr','9812300011','Not sent'],
+          ['Deepa Rao','Zumba Fitness','6/8','20 Apr','7654321098','Not sent'],
+          ['Lavanya Singh','Kids Hip-Hop','4/8','24 Apr','9000000001','Sent — 5 May'],
+          ['Sneha Joshi','Karate Basics','5/8','18 Apr','9090909090','Not sent'],
+          ['Pooja Deshpande','Bollywood Dance','3/8','7 May','9112233445','Not sent'],
+        ].map(([n,b,m,la,p,f])=>`<tr>
+          <td style="font-weight:500;">${n}</td><td style="font-size:12px;">${b}</td>
+          <td><span class="tag ${parseInt(m.split('/')[0])>=5?'tag-red':'tag-amber'}">${m}</span></td>
+          <td style="font-size:12px;color:var(--text-muted);">${la}</td>
+          <td style="font-size:12px;">${p}</td>
+          <td style="font-size:12px;">${f.startsWith('Sent')?`<span class="tag tag-green">${f}</span>`:`<span class="tag tag-gray">${f}</span>`}</td>
+          <td><button class="btn btn-primary btn-sm" onclick="openFollowUpModal('${n}','${p}','${b}')">Follow Up</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+</div>`;
+SCREEN_INIT['attendance']=()=>{
+  window.switchAttTab=(el,viewId)=>{ document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); ['att-sheet','att-low'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==viewId)); };
+  window.renderAttTable=()=>{
+    const batch=document.getElementById('att-batch-sel').value;
+    const students=DEMO.attendance[batch]||[];
+    document.getElementById('att-tbody').innerHTML=students.map((s,i)=>`<tr><td style="color:var(--text-muted);font-size:12px;">${i+1}</td><td style="font-weight:500;">${s.name}</td><td><div class="att-toggle"><button class="att-btn present ${s.status==='present'?'active':''}" onclick="setAtt(this,'present')">Present</button><button class="att-btn absent ${s.status==='absent'?'active':''}" onclick="setAtt(this,'absent')">Absent</button><button class="att-btn late ${s.status==='late'?'active':''}" onclick="setAtt(this,'late')">Late</button></div></td></tr>`).join('');
+    const present=students.filter(s=>s.status==='present').length;
+    const absent=students.filter(s=>s.status==='absent').length;
+    const late=students.filter(s=>s.status==='late').length;
+    document.getElementById('att-summary').textContent=students.length+' customers';
+    document.getElementById('att-stats').innerHTML=`<div style="display:flex;justify-content:space-between;padding:6px 10px;background:var(--sage-light);border-radius:6px;"><span>Present</span><strong>${present}</strong></div><div style="display:flex;justify-content:space-between;padding:6px 10px;background:#FDDDD7;border-radius:6px;"><span>Absent</span><strong>${absent}</strong></div><div style="display:flex;justify-content:space-between;padding:6px 10px;background:var(--amber-light);border-radius:6px;"><span>Late</span><strong>${late}</strong></div>`;
+  };
+  window.setAtt=(btn,status)=>{ const t=btn.closest('.att-toggle'); t.querySelectorAll('.att-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); };
+  window.submitAttendance=()=>{ const b=document.getElementById('att-pending-badge'); b.textContent='✓ Submitted'; b.className='tag tag-green'; toast('Attendance submitted','success'); };
+  window.openFollowUpModal=(name,phone,batch)=>{
+    openModal(`<div class="modal modal-lg"><div class="modal-header"><h3>Follow-up — ${name}</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+    <div class="modal-body">
+      <div style="font-size:12px;margin-bottom:12px;"><label style="font-weight:600;color:var(--text-muted);">SENDING TO</label><div style="margin-top:4px;">${name} · +91 ${phone} · ${batch}</div></div>
+      <div style="background:var(--cream);border-radius:12px;padding:16px;margin-bottom:12px;">
+        <div class="wa-bubble">Hi *${name}*,
+
+We noticed you missed a few classes recently. Hope everything is okay! 😊
+
+If you need help catching up or have any concerns, please let us know. We'd love to see you back at the studio soon.
+
+– Apex Dance &amp; Fitness Studio, Pune</div>
+        <div class="wa-time">9 May 2025</div>
+      </div>
+      <div class="form-group"><label>Add a personal note (optional)</label><input placeholder="e.g. We have a makeup class on Saturday!"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-secondary" onclick="closeModal();toast('Follow-up marked as sent')">Mark Sent</button><button class="btn btn-whatsapp" onclick="closeModal();toast('Opening WhatsApp...')">Open WhatsApp ↗</button></div>
+    </div>`);
+  };
+  renderAttTable();
+};
+
+// ----------- FEES -----------
+SCREENS['fees']=()=>`
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Expected This Month</div><div class="stat-value">₹1,87,500</div></div>
+  <div class="stat-card sage"><div class="stat-label">Collected</div><div class="stat-value" style="color:var(--sage)">₹1,49,100</div></div>
+  <div class="stat-card amber"><div class="stat-label">Pending</div><div class="stat-value" style="color:var(--amber)">₹23,800</div></div>
+  <div class="stat-card terracotta"><div class="stat-label">Overdue</div><div class="stat-value" style="color:var(--terracotta)">₹14,600</div></div>
+</div>
+<div class="filter-bar">
+  <input class="search-input" placeholder="🔍 Search customer...">
+  <select class="filter-select"><option>All Batches</option>${DEMO.batches.map(b=>`<option>${b.name}</option>`).join('')}</select>
+  <div class="filter-tab-group"><button class="filter-tab active" onclick="setFeeFilter(this)">All</button><button class="filter-tab" onclick="setFeeFilter(this)">Paid</button><button class="filter-tab" onclick="setFeeFilter(this)">Pending</button><button class="filter-tab" onclick="setFeeFilter(this)">Overdue</button><button class="filter-tab" onclick="setFeeFilter(this)">Partial</button></div>
+</div>
+<div class="card"><div class="table-wrapper"><table>
+  <thead><tr><th>Customer</th><th>Batch</th><th>Coverage</th><th>Enrollment</th><th>Fee</th><th>Status</th><th>Due</th><th></th></tr></thead>
+  <tbody>${DEMO.customers.map(s=>{
+    const col={Paid:'tag-green',Pending:'tag-amber',Partial:'tag-blue',Overdue:'tag-red'};
+    return `<tr><td style="font-weight:500;">${s.name}</td><td style="font-size:12px;color:var(--text-muted);">${s.batch.split(' - ')[0]}</td><td style="font-size:12px;">May 2025</td><td style="font-size:11px;"><span class="tag tag-gray">${s.enrollModel}</span></td><td style="font-weight:600;">₹${s.fee.toLocaleString()}</td><td><span class="tag ${col[s.status]||'tag-gray'}" id="fee-status-${s.id}">${s.status}</span></td><td style="font-size:12px;">${s.due}</td><td><div class="actions-cell">${s.status!=='Paid'?`<button class="btn btn-sage btn-sm" onclick="markPaid(${s.id})">Mark Paid</button>`:''}<button class="btn btn-secondary btn-sm" onclick="openFeePanel(${s.id})">Invoice</button></div></td></tr>`;
+  }).join('')}</tbody>
+</table></div></div>`;
+SCREEN_INIT['fees']=()=>{
+  window.setFeeFilter=(el)=>{ document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); };
+  window.markPaid=(id)=>{ const b=document.getElementById('fee-status-'+id); if(b){b.textContent='Paid';b.className='tag tag-green';} toast('Payment marked as received','success'); };
+  window.openFeePanel=(id)=>{
+    const s=DEMO.customers.find(x=>x.id===id);
+    const inv='INV-2025-'+String(id).padStart(3,'0');
+    openPanel(`<div class="side-panel-header"><div><div style="font-weight:600;">Invoice — ${s.name}</div><div style="font-size:12px;color:var(--text-muted);">${inv}</div></div><button class="close-btn" onclick="closePanel()">×</button></div>
+    <div class="side-panel-body">
+      <div class="invoice-preview">
+        <div class="invoice-header"><div style="display:flex;align-items:center;gap:12px;"><div class="invoice-logo">A</div><div><div style="font-weight:700;font-size:15px;">Apex Dance &amp; Fitness Studio</div><div style="font-size:12px;color:var(--text-muted);">apexdance@upi</div></div></div><div style="text-align:right;"><div style="font-size:12px;font-weight:600;color:var(--text-muted);">INVOICE</div><div style="font-size:13px;font-weight:700;">${inv}</div><div style="font-size:11px;color:var(--text-muted);">9 May 2025</div></div></div>
+        <div class="invoice-grid">
+          <div class="invoice-field"><label>CUSTOMER</label><span>${s.name}</span></div>
+          <div class="invoice-field"><label>BATCH</label><span>${s.batch.split(' - ')[0]}</span></div>
+          <div class="invoice-field"><label>ENROLLMENT</label><span>${s.enrollModel}</span></div>
+          <div class="invoice-field"><label>COVERAGE</label><span>${s.coverageFrom} – ${s.coverageTo}</span></div>
+        </div>
+        <div class="invoice-total-box">
+          <div class="invoice-total-row"><span>Fee Amount</span><span>₹${s.fee.toLocaleString()}</span></div>
+          <div class="invoice-total-row"><span>Amount Paid</span><span style="color:var(--sage);">${s.status==='Paid'?'₹'+s.fee.toLocaleString():s.status==='Partial'?'₹'+(s.fee/2).toLocaleString():'₹0'}</span></div>
+          <div class="invoice-total-row main"><span>Balance Due</span><span style="color:var(--terracotta);">${s.status==='Paid'?'₹0':'₹'+s.fee.toLocaleString()}</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:14px;"><div class="invoice-qr"><div>QR Code</div></div><div style="font-size:12px;color:var(--text-muted);"><div style="font-weight:600;color:var(--text-primary);">Pay via UPI</div>apexdance@upi<br>PhonePe · GPay · Paytm</div></div>
+        <div class="invoice-footer">Thank you for being part of Apex Dance &amp; Fitness Studio 🙏</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="openWAReminder(${s.id})">Send Reminder</button>
+        <button class="btn btn-secondary btn-sm" onclick="toast('Downloading PDF...')">Export PDF</button>
+        <button class="btn btn-secondary btn-sm" onclick="toast('Downloading PNG...')">Export PNG</button>
+      </div>
+    </div>`);
+  };
+  window.openWAReminder=(id)=>{
+    const s=DEMO.customers.find(x=>x.id===id);
+    closePanel();
+    openModal(`<div class="modal modal-lg"><div class="modal-header"><h3>WhatsApp Reminder — ${s.name}</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+    <div class="modal-body">
+      <div style="margin-bottom:12px;font-size:12px;"><label style="font-weight:600;color:var(--text-muted);">SENDING TO</label><div style="margin-top:4px;">${s.name} · +91 ${s.phone}</div></div>
+      <div style="background:var(--cream);border-radius:12px;padding:16px;margin-bottom:12px;">
+        <div class="wa-bubble">Hi *${s.name}*,
+
+Your fee of *₹${s.fee.toLocaleString()}* for *${s.batch.split(' - ')[0]}* is pending.
+Coverage: ${s.coverageFrom} – ${s.coverageTo}
+
+Please pay via UPI:
+📱 *apexdance@upi*
+(PhonePe / GPay / Paytm)
+
+After payment, please share the screenshot.
+
+Thank you 🙏
+– Apex Dance &amp; Fitness Studio</div>
+        <div class="wa-time">9 May 2025</div>
+      </div>
+      <div style="background:var(--cream-dark);border-radius:8px;padding:10px;font-size:12px;color:var(--text-muted);">Studio Set Go Lite uses manual send. Click Open WhatsApp, then press Send.</div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-secondary" onclick="closeModal();toast('Reminder marked as sent')">Mark Sent</button><button class="btn btn-whatsapp" onclick="closeModal();toast('Opening WhatsApp...')">Open WhatsApp ↗</button></div>
+    </div>`);
+  };
+};
+
+// ----------- WHATSAPP HUB -----------
+SCREENS['whatsapp']=()=>`
+<div class="section-grid thirds">
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><h3>Message Templates</h3></div>
+      <div style="padding:8px;">
+        ${[{id:'fee-rem',label:'Fee Reminder',icon:'₹',desc:'For pending monthly fees'},{id:'overdue',label:'Overdue Fee',icon:'⚠',desc:'Second reminder, overdue'},{id:'workshop',label:'Workshop Reminder',icon:'⬡',desc:'Event attendance reminder'},{id:'location',label:'Event Location',icon:'📍',desc:'Venue and timing details'},{id:'cert-ready',label:'Certificate Ready',icon:'◇',desc:'Certificate ready to collect'},{id:'payslip',label:'Payslip Ready',icon:'📋',desc:'For instructors (owner-sent)'}].map((t,i)=>`<div class="action-item"><div class="activity-icon" style="background:var(--cream-dark);font-size:14px;">${t.icon}</div><div style="flex:1;"><div style="font-weight:500;font-size:13px;">${t.label}</div><div style="font-size:11px;color:var(--text-muted);">${t.desc}</div></div><button class="btn btn-secondary btn-sm" onclick="selectTemplate('${t.id}')">Use</button></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><h3>Preview</h3><span class="tag tag-amber" id="wa-template-label">Fee Reminder</span></div>
+      <div class="card-body">
+        <div style="background:var(--cream);border-radius:12px;padding:14px;margin-bottom:12px;"><div class="wa-bubble" id="wa-preview-bubble">Hi <strong>Ananya Deshmukh</strong>,<br><br>Your fee of <strong>₹2,500</strong> for <strong>Bollywood Dance</strong> is due on <strong>15 May 2025</strong>.<br><br>Pay via UPI: <strong>apexdance@upi</strong><br><br>Thank you 🙏 — Apex Dance Studio</div></div>
+        <div class="form-group"><label>Send To</label><select><option>Individual Customer</option><option>Entire Batch</option></select></div>
+        <div class="form-group"><label>Customer / Batch</label><select><option>Ananya Deshmukh (9823012345)</option>${DEMO.customers.map(s=>`<option>${s.name} (${s.phone})</option>`).join('')}</select></div>
+        <div style="display:flex;gap:8px;margin-top:4px;"><button class="btn btn-whatsapp" style="flex:1;justify-content:center;" onclick="toast('Opening WhatsApp...')">Open WhatsApp ↗</button><button class="btn btn-secondary" onclick="toast('Marked as sent')">Mark Sent</button></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-header"><h3>Recent History</h3></div><div class="card-body" style="font-size:12px;display:flex;flex-direction:column;gap:8px;">${[['Ananya Deshmukh','Fee Reminder','8 May'],['Rohan Mehta','Overdue Fee','7 May'],['Deepa Rao','Overdue Fee','6 May'],['Meena Pillai','Fee Reminder','5 May']].map(([n,t,d])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--cream-border);"><div><div style="font-weight:500;">${n}</div><div style="color:var(--text-muted);">${t}</div></div><div style="text-align:right;"><div style="color:var(--text-muted);">${d}</div><span class="tag tag-green">Sent</span></div></div>`).join('')}</div></div>
+  </div>
+</div>`;
+SCREEN_INIT['whatsapp']=()=>{
+  window.selectTemplate=(id)=>{
+    const tpls={'fee-rem':'Hi <strong>{Name}</strong>,<br><br>Your fee of <strong>₹{Amount}</strong> for <strong>{Batch}</strong> is due on <strong>{Date}</strong>.<br><br>Pay via UPI: <strong>apexdance@upi</strong><br><br>Thank you 🙏 — Apex Dance Studio','overdue':'Hi <strong>{Name}</strong>,<br><br>⚠️ Your fee of <strong>₹{Amount}</strong> is now <strong>overdue</strong>.<br>Please clear dues to continue classes.<br><br>UPI: <strong>apexdance@upi</strong><br><br>— Apex Dance Studio','workshop':'Hi <strong>{Name}</strong>,<br><br>📅 Reminder: <strong>Summer Dance Workshop</strong> starts <strong>18 May 2025</strong>.<br>Venue: Apex Studio, FC Road, Pune.<br>Please arrive 10 mins early.<br><br>— Apex Dance Studio','location':'Hi <strong>{Name}</strong>,<br><br>📍 <strong>Event Location:</strong><br>123 FC Road, Shivajinagar, Pune<br>Time: 9:00 AM<br><br>— Apex Dance Studio','cert-ready':'Hi <strong>{Name}</strong>,<br><br>🎓 Your certificate for <strong>Summer Dance Workshop</strong> is ready!<br>Collect from studio or contact us for digital copy.<br><br>— Apex Dance Studio','payslip':'Hi <strong>{Instructor}</strong>,<br><br>📋 Your payslip for <strong>May 2025</strong> is ready.<br>Net Payable: <strong>₹{Amount}</strong><br>Please confirm receipt.<br><br>— Apex Dance Studio'};
+    const labels={'fee-rem':'Fee Reminder','overdue':'Overdue Fee','workshop':'Workshop Reminder','location':'Event Location','cert-ready':'Certificate Ready','payslip':'Payslip Ready'};
+    document.getElementById('wa-preview-bubble').innerHTML=tpls[id]||'';
+    document.getElementById('wa-template-label').textContent=labels[id]||'';
+    toast('Template loaded');
+  };
+};
+
+// ----------- WORKSHOPS / EVENTS & PROJECTS -----------
+SCREENS['workshops']=()=>`
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+  <div class="filter-tab-group">
+    <button class="filter-tab active" onclick="switchEvtTab(this,'events-v')">Events / Workshops</button>
+    <button class="filter-tab" onclick="switchEvtTab(this,'projects-v')">Outside Projects</button>
+  </div>
+  <button class="btn btn-primary btn-sm" onclick="openCreateEventModal()">＋ Create Event / Project</button>
+</div>
+<div id="events-v">
+  <div class="section-grid thirds" style="align-items:start;">
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div><div style="font-weight:700;font-size:16px;">Summer Dance Workshop</div><div style="font-size:12px;color:var(--text-muted);">18–20 May 2025 · 3 days · Apex Studio, Pune</div></div><span class="tag tag-blue">Upcoming</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+            <div style="background:var(--cream);border-radius:8px;padding:10px;text-align:center;"><div style="font-weight:700;font-size:18px;">28</div><div style="font-size:10px;color:var(--text-muted);">Participants</div></div>
+            <div style="background:var(--sage-light);border-radius:8px;padding:10px;text-align:center;"><div style="font-weight:700;font-size:16px;color:var(--sage);">₹32K</div><div style="font-size:10px;color:var(--text-muted);">Collected</div></div>
+            <div style="background:var(--amber-light);border-radius:8px;padding:10px;text-align:center;"><div style="font-weight:700;font-size:16px;color:var(--amber);">₹14K</div><div style="font-size:10px;color:var(--text-muted);">Pending</div></div>
+          </div>
+          <div style="display:flex;gap:8px;"><button class="btn btn-secondary btn-sm" onclick="toast('Opening WhatsApp for event reminder')">Send Reminder</button><button class="btn btn-secondary btn-sm" onclick="showScreen('smart-import')">Import Participants</button><button class="btn btn-secondary btn-sm" onclick="showScreen('certificates')">Certificates</button></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-header"><h3>Participants</h3></div><div class="table-wrapper"><table><thead><tr><th>Name</th><th>Phone</th><th>Fee</th><th>Payment</th><th></th></tr></thead><tbody>${[['Ananya Deshmukh','9823012345','Paid'],['Rohan Mehta','9765432100','Pending'],['Kavya Nair','9876543219','Paid'],['Arjun Patil','9988776655','Paid'],['Sneha Joshi','9090909090','Pending']].map(([n,p,s])=>`<tr><td style="font-weight:500;">${n}</td><td style="font-size:12px;">${p}</td><td>₹2,000</td><td><span class="tag ${s==='Paid'?'tag-green':'tag-amber'}">${s}</span></td><td>${s!=='Paid'?`<button class="btn btn-sage btn-sm" onclick="toast('Payment marked')">Mark Paid</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>
+    </div>
+    <div class="card"><div class="card-header"><h3>Event Details</h3></div><div class="card-body" style="font-size:13px;display:flex;flex-direction:column;gap:8px;">${[['Name','Summer Dance Workshop'],['Dates','18–20 May 2025'],['Venue','Apex Studio, FC Road'],['Fee','₹2,000 per participant'],['Instructors','Ravi Kumar, Neha Joshi'],['Capacity','30 participants'],['Status','Registration Open']].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--cream-border);"><span style="color:var(--text-muted);">${l}</span><span style="font-weight:500;text-align:right;">${v}</span></div>`).join('')}<button class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="toast('Edit event')">Edit Event</button></div></div>
+  </div>
+</div>
+<div id="projects-v" class="hidden">
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-header"><h3>Outside Projects</h3><span style="font-size:12px;color:var(--text-muted);">3 active</span></div>
+    <div class="table-wrapper"><table>
+      <thead><tr><th>Project</th><th>Client</th><th>Type</th><th>Date</th><th>Fee</th><th>Collected</th><th>Instructors</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${[
+          ['Mehta Wedding Choreography','Rajesh Mehta','Wedding Choreography','20 Jun 2025','₹35,000','₹15,000','Ravi Kumar, Neha Joshi','Confirmed'],
+          ['DPS School Annual Day','DPS Pune','School Choreography','15 May 2025','₹18,000','₹18,000','Ravi Kumar','Completed'],
+          ['Infosys Corporate Event','Infosys HR, Pune','Corporate Event','28 Jun 2025','₹25,000','₹0','Neha Joshi, Aamir Khan','Inquiry'],
+        ].map(([p,c,t,d,f,col,ins,st])=>`<tr onclick="openProjectPanel('${p}')">
+          <td style="font-weight:500;">${p}</td>
+          <td style="font-size:12px;">${c}</td>
+          <td><span class="tag tag-gray" style="font-size:10px;">${t}</span></td>
+          <td style="font-size:12px;">${d}</td>
+          <td style="font-weight:600;">${f}</td>
+          <td style="color:var(--sage);font-weight:500;">${col}</td>
+          <td style="font-size:12px;color:var(--text-muted);">${ins}</td>
+          <td><span class="tag ${st==='Completed'?'tag-green':st==='Confirmed'?'tag-blue':st==='Inquiry'?'tag-amber':'tag-gray'}">${st}</span></td>
+          <td onclick="event.stopPropagation()"><button class="btn btn-secondary btn-sm" onclick="openProjectPanel('${p}')">View</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+</div>`;
+SCREEN_INIT['workshops']=()=>{
+  window.switchEvtTab=(el,viewId)=>{ document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); ['events-v','projects-v'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==viewId)); };
+  window.openCreateEventModal=()=>openModal(`<div class="modal modal-lg"><div class="modal-header"><h3>Create Event / Project</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+  <div class="modal-body">
+    <div class="form-row"><div class="form-group"><label>Project / Event Name</label><input placeholder="e.g. Annual Day Performance"></div><div class="form-group"><label>Type</label><select><option>Workshop</option><option>Competition</option><option>Wedding Choreography</option><option>School Choreography</option><option>Corporate Choreography</option><option>Corporate Event</option><option>Personal Training</option><option>Private Batch</option><option>Bootcamp</option><option>Other</option></select></div></div>
+    <div class="form-group"><label>Client / Customer Name</label><input placeholder="e.g. Rajesh Mehta or DPS Pune"></div>
+    <div class="form-row"><div class="form-group"><label>Start Date</label><input type="date"></div><div class="form-group"><label>End Date</label><input type="date"></div></div>
+    <div class="form-group"><label>Venue / Location</label><input placeholder="Address or Online"></div>
+    <div class="form-row"><div class="form-group"><label>Fee / Quote (₹)</label><input type="number" placeholder="e.g. 25000"></div><div class="form-group"><label>Project Status</label><select><option>Inquiry</option><option>Confirmed</option><option>In Progress</option><option>Completed</option><option>Cancelled</option></select></div></div>
+    <div class="form-group"><label>Assigned Instructors (select all that apply)</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:var(--cream);border-radius:var(--radius);border:1.5px solid var(--cream-border);">
+        ${DEMO.instructors.slice(0,4).map(i=>`<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox"> ${i.name}</label>`).join('')}
+      </div>
+    </div>
+    <div class="form-group"><label>Deliverables / Notes</label><textarea placeholder="What's included, schedule, requirements..."></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('Event / project created','success')">Create</button></div>
+  </div>`);
+  window.openProjectPanel=(name)=>{
+    openPanel(`<div class="side-panel-header"><div><div style="font-weight:600;font-size:16px;">${name}</div><div style="font-size:12px;color:var(--text-muted);">Outside Project</div></div><button class="close-btn" onclick="closePanel()">×</button></div>
+    <div class="side-panel-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+        ${[['Type','Wedding Choreography'],['Status','Confirmed'],['Date','20 Jun 2025'],['Fee','₹35,000'],['Collected','₹15,000'],['Pending','₹20,000']].map(([l,v])=>`<div style="background:var(--cream);border-radius:8px;padding:10px;"><div style="font-size:10px;font-weight:600;color:var(--text-muted);margin-bottom:2px;">${l.toUpperCase()}</div><div style="font-size:13px;font-weight:500;">${v}</div></div>`).join('')}
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">ASSIGNED INSTRUCTORS</div>
+      <div style="margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap;"><span class="tag tag-gray">Ravi Kumar</span><span class="tag tag-gray">Neha Joshi</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" onclick="toast('Mark payment received')">Mark Payment</button>
+        <button class="btn btn-secondary" onclick="toast('Edit project details')">Edit Project</button>
+      </div>
+    </div>`);
+  };
+};
+
+// ----------- CERTIFICATES -----------
+SCREENS['certificates']=()=>`
+<div class="section-grid thirds" style="align-items:start;">
+  <div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header"><h3>Choose Template</h3></div>
+      <div class="card-body" style="padding:12px 16px;">
+        <div class="cert-templates">
+          ${[{id:'classic',label:'Classic',bg:'linear-gradient(135deg,#FFF8EC,#FFFDF7)',border:'var(--amber)',color:'#8B6914'},{id:'bold',label:'Bold',bg:'linear-gradient(135deg,#FFF5F2,#FFF)',border:'var(--terracotta)',color:'var(--terracotta)'},{id:'kids',label:'Kids',bg:'linear-gradient(135deg,#E8F4FF,#F0F8FF)',border:'var(--blue)',color:'var(--blue)'},{id:'fitness',label:'Fitness',bg:'linear-gradient(135deg,#E8F5E8,#F2FAF2)',border:'var(--sage)',color:'var(--sage)'},{id:'dance',label:'Dance',bg:'linear-gradient(135deg,#F5E8FF,#FAF0FF)',border:'#9B59B6',color:'#9B59B6'},{id:'corporate',label:'Corporate',bg:'linear-gradient(180deg,#fff,#F0F5FF)',border:'var(--blue)',color:'var(--blue)'},{id:'minimal',label:'Minimal',bg:'#fff',border:'#ccc',color:'var(--text-primary)'}].map((t,i)=>`<div class="cert-thumb ${i===0?'active':''}" onclick="selectCertTheme('${t.id}',this)"><div class="cert-thumb-inner"><div class="cert-thumb-preview" style="background:${t.bg};border:2px solid ${t.border};color:${t.color};font-family:'DM Serif Display',serif;">${t.label}</div><div class="cert-thumb-name">${t.label}</div></div></div>`).join('')}
+        </div>
+        <div class="form-group" style="margin-top:8px;"><label>Event / Project</label><select onchange="updateCertID()"><option>Summer Dance Workshop</option><option>Karate Belt Test — May 2025</option><option>Kids Hip-Hop Showcase</option><option>Corporate Fitness Session</option><option>Yoga Retreat — May 2025</option></select></div>
+        <div class="form-group"><label>Certificate Title</label><input id="cert-title" value="Certificate of Participation" oninput="refreshCertPreview()"></div>
+        <div class="form-group"><label>Host / Issuer Name</label><input id="cert-host" value="Priya Sharma" oninput="refreshCertPreview()"></div>
+        <div class="form-group"><label>Instructor Name(s)</label><input id="cert-instructor" value="Ravi Kumar" placeholder="e.g. Ravi Kumar, Neha Joshi" oninput="refreshCertPreview()"></div>
+        <div class="form-group"><label>Signature Style</label>
+          <div style="display:flex;gap:8px;"><button class="btn btn-secondary btn-sm" id="sig-btn-1" onclick="setSig(1)" style="border-color:var(--terracotta);">Style 1</button><button class="btn btn-secondary btn-sm" id="sig-btn-2" onclick="setSig(2)">Style 2</button><button class="btn btn-secondary btn-sm" id="sig-btn-3" onclick="setSig(3)">Style 3</button></div>
+          <div style="margin-top:8px;padding:10px 14px;background:var(--cream);border-radius:8px;">
+            <span id="sig-preview-1" class="sig-style-1" style="font-size:20px;color:var(--text-primary);">Priya Sharma</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header"><h3>Select Participants</h3><button class="btn btn-ghost btn-sm" onclick="selectAllCerts()">Select All</button></div>
+      <div style="max-height:220px;overflow-y:auto;"><table><thead><tr><th><input type="checkbox" id="cert-all" onchange="selectAllCerts()"></th><th>Name</th><th>Status</th></tr></thead><tbody>${['Ananya Deshmukh','Kavya Nair','Ishaan Sharma','Arjun Patil','Vikas Gupta','Rohan Mehta','Priya Kulkarni','Deepa Rao','Meena Pillai','Siddharth More','Pooja Deshpande','Aditya Kulkarni'].map((n,i)=>`<tr><td><input type="checkbox" class="cert-cb" ${i<10?'checked':''}></td><td style="font-size:13px;">${n}</td><td><span class="tag ${i<10?'tag-green':'tag-gray'}">${i<10?'Ready':'Pending fee'}</span></td></tr>`).join('')}</tbody></table></div>
+      <div style="padding:12px 16px;border-top:1px solid var(--cream-border);display:flex;gap:8px;align-items:center;"><span style="font-size:12px;color:var(--text-muted);" id="cert-selected-count">10 selected</span><button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="generateCerts()">Generate Certificates</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Verify Certificate</h3></div>
+      <div class="card-body">
+        <div class="form-group"><label>Certificate ID</label><input id="cert-verify-input" placeholder="e.g. SSG-APX-2025-001"></div>
+        <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="verifyCert()">Verify →</button>
+        <div id="cert-verify-result" class="hidden" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header"><h3>Certificate Preview</h3><span class="tag tag-amber" id="cert-theme-label">Classic</span></div>
+      <div class="card-body" style="padding:16px;">
+        <div id="cert-preview-box" class="cert-preview-box cert-classic" style="border:6px double var(--amber);">
+          <div style="position:absolute;top:10px;left:10px;right:10px;bottom:10px;border:1.5px solid rgba(196,161,79,0.25);border-radius:6px;pointer-events:none;"></div>
+          <div style="margin-bottom:10px;"><div style="width:44px;height:44px;background:var(--terracotta-light);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-weight:700;color:var(--terracotta);font-size:14px;">A</div><div style="font-size:10px;font-weight:600;color:var(--text-muted);letter-spacing:1px;">APEX DANCE &amp; FITNESS STUDIO</div></div>
+          <div style="font-family:'DM Serif Display',serif;font-size:10px;letter-spacing:2px;color:var(--text-muted);margin-bottom:4px;">PRESENTS</div>
+          <div class="serif" style="font-size:20px;color:var(--text-primary);margin-bottom:6px;" id="cert-preview-title">Certificate of Participation</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px;">This is to certify that</div>
+          <div id="cert-preview-name" class="serif" style="font-size:22px;color:var(--terracotta);margin-bottom:4px;">Ananya Deshmukh</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">has successfully completed</div>
+          <div style="font-weight:700;font-size:14px;margin-bottom:10px;">Summer Dance Workshop</div>
+          <div style="font-size:11px;color:var(--text-muted);">18–20 May 2025 · Pune, Maharashtra</div>
+          <div id="cert-preview-certid" style="font-size:10px;color:var(--text-muted);margin-top:6px;font-weight:500;">Cert ID: SSG-APX-2025-001</div>
+          <div style="margin-top:18px;display:flex;justify-content:space-between;width:100%;padding:0 16px;align-items:flex-end;">
+            <div style="text-align:center;"><div id="cert-sig-host" class="sig-style-1" style="font-size:18px;color:var(--text-primary);line-height:1.1;">Priya Sharma</div><div style="width:90px;border-top:1.5px solid var(--text-muted);padding-top:3px;margin:0 auto;font-size:9px;color:var(--text-muted);">Director</div></div>
+            <div style="width:40px;height:40px;border-radius:50%;border:2px solid var(--amber);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--amber);text-align:center;font-weight:700;">SEAL</div>
+            <div style="text-align:center;"><div id="cert-sig-instructor" class="sig-style-1" style="font-size:18px;color:var(--text-primary);line-height:1.1;">Ravi Kumar</div><div style="width:90px;border-top:1.5px solid var(--text-muted);padding-top:3px;margin:0 auto;font-size:9px;color:var(--text-muted);">Instructor</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="cert-export-box" class="card hidden">
+      <div class="card-header"><h3>✓ 10 Certificates Generated</h3></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" style="justify-content:center;" onclick="toast('Downloading ZIP...')">⬇ Download All (ZIP)</button>
+        <button class="btn btn-secondary" style="justify-content:center;" onclick="toast('Combined PDF downloading...')">⬇ Combined PDF</button>
+        <button class="btn btn-whatsapp" style="justify-content:center;" onclick="toast('Opening WhatsApp...')">Send via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+SCREEN_INIT['certificates']=()=>{
+  let currentSig=1;
+  window.selectCertTheme=(theme,el)=>{ document.querySelectorAll('.cert-thumb').forEach(t=>t.classList.remove('active')); el.classList.add('active'); const box=document.getElementById('cert-preview-box'); box.className='cert-preview-box cert-'+theme; const labels={classic:'Classic',bold:'Bold',kids:'Kids',fitness:'Fitness',dance:'Dance',corporate:'Corporate',minimal:'Minimal'}; document.getElementById('cert-theme-label').textContent=labels[theme]; const colors={classic:'var(--terracotta)',bold:'var(--terracotta)',kids:'var(--blue)',fitness:'var(--sage)',dance:'#9B59B6',corporate:'var(--blue)',minimal:'var(--text-primary)'}; document.getElementById('cert-preview-name').style.color=colors[theme]||'var(--terracotta)'; };
+  window.setSig=(n)=>{ currentSig=n; ['sig-btn-1','sig-btn-2','sig-btn-3'].forEach((id,i)=>{ const el=document.getElementById(id); if(el) el.style.borderColor=i===n-1?'var(--terracotta)':'var(--cream-border)'; }); const sigClass='sig-style-'+n; const host=document.getElementById('cert-preview-host')||document.getElementById('cert-sig-host'); const inst=document.getElementById('cert-sig-instructor'); const prev=document.getElementById('sig-preview-1'); if(host){host.className=sigClass;host.textContent=document.getElementById('cert-host').value||'Priya Sharma';} if(inst){inst.className=sigClass;inst.textContent=document.getElementById('cert-instructor').value||'Ravi Kumar';} if(prev){prev.className=sigClass;prev.textContent=document.getElementById('cert-host').value||'Priya Sharma';} toast('Signature style '+n+' selected'); };
+  window.refreshCertPreview=()=>{ const host=document.getElementById('cert-sig-host'); const inst=document.getElementById('cert-sig-instructor'); const prev=document.getElementById('sig-preview-1'); const sigClass='sig-style-'+currentSig; if(host){host.textContent=document.getElementById('cert-host').value||'Priya Sharma';host.className=sigClass;} if(inst){inst.textContent=document.getElementById('cert-instructor').value||'Ravi Kumar';inst.className=sigClass;} if(prev){prev.textContent=document.getElementById('cert-host').value||'Priya Sharma';prev.className=sigClass;} const title=document.getElementById('cert-preview-title'); if(title) title.textContent=document.getElementById('cert-title').value||'Certificate of Participation'; };
+  window.updateCertID=()=>{};
+  window.selectAllCerts=()=>{ document.querySelectorAll('.cert-cb').forEach(cb=>cb.checked=true); document.getElementById('cert-selected-count').textContent='12 selected'; };
+  window.generateCerts=()=>{ document.getElementById('cert-export-box').classList.remove('hidden'); toast('12 certificates generated','success'); };
+  window.verifyCert=()=>{
+    const val=document.getElementById('cert-verify-input').value.trim();
+    const res=document.getElementById('cert-verify-result');
+    if(!val){toast('Enter a Certificate ID');return;}
+    const valid={
+      'SSG-APX-2025-001':{name:'Ananya Deshmukh',event:'Summer Dance Workshop',date:'20 May 2025',status:'Valid'},
+      'SSG-APX-2025-002':{name:'Kavya Nair',event:'Summer Dance Workshop',date:'20 May 2025',status:'Valid'},
+      'SSG-YOGA-2025-014':{name:'Ishaan Sharma',event:'Yoga Retreat May 2025',date:'10 May 2025',status:'Valid'},
+    };
+    const cert=valid[val];
+    if(cert){
+      res.className=''; res.style.cssText='margin-top:12px;padding:12px;background:var(--sage-light);border-radius:var(--radius);border:1px solid #B0D4B2;font-size:13px;';
+      res.innerHTML=`<div style="font-weight:600;color:var(--sage);margin-bottom:6px;">✓ Valid Certificate</div><div><b>Participant:</b> ${cert.name}</div><div><b>Event:</b> ${cert.event}</div><div><b>Issued:</b> ${cert.date}</div><div style="margin-top:6px;"><span class="tag tag-green">Valid</span></div>`;
+    } else {
+      res.className=''; res.style.cssText='margin-top:12px;padding:12px;background:#FDDDD7;border-radius:var(--radius);border:1px solid #F5B8AA;font-size:13px;';
+      res.innerHTML=`<div style="font-weight:600;color:#C4402F;margin-bottom:4px;">Certificate Not Found</div><div style="color:var(--text-muted);">No certificate found for ID: <strong>${val}</strong></div>`;
+    }
+    res.classList.remove('hidden');
+  };
+};
+
+// ----------- TEAM & PAY -----------
+SCREENS['team-pay']=()=>`
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+  <div class="filter-tab-group">
+    <button class="filter-tab active" onclick="switchTeamTab(this,'team-list-v')">Team Members</button>
+    <button class="filter-tab" onclick="switchTeamTab(this,'pay-calc-v')">Pay Calculator</button>
+    <button class="filter-tab" onclick="switchTeamTab(this,'pay-records-v')">Payment Records</button>
+    <button class="filter-tab" onclick="switchTeamTab(this,'onboard-v')">Onboarding Msg</button>
+  </div>
+  <button class="btn btn-primary btn-sm" onclick="toast('Add team member')">＋ Add Member</button>
+</div>
+
+<div id="team-list-v">
+  <div class="card">
+    <div class="table-wrapper"><table>
+      <thead><tr><th>Name</th><th>Role</th><th>Pay Model</th><th>Sessions</th><th>FY Total</th><th>TDS Status</th><th>Net (May)</th><th>Pay Status</th><th>Pay Date</th><th></th></tr></thead>
+      <tbody>${DEMO.instructors.map(i=>{
+        const tdsStatus=i.fyTotal>=50000?'danger':i.fyTotal>=40000?'warn':'ok';
+        const tdsLabel=i.fyTotal>=50000?'Crossed ₹50K':i.fyTotal>=40000?'Nearing ₹50K':'Below ₹50K';
+        const tdsClass=i.fyTotal>=50000?'tag-red':i.fyTotal>=40000?'tag-amber':'tag-green';
+        return `<tr><td style="font-weight:500;">${i.name}</td><td><span class="tag tag-gray">${i.role}</span></td><td style="font-size:12px;">${i.model}</td><td>${i.sessions||'—'}</td><td style="font-size:12px;">${i.fyTotal>0?'₹'+i.fyTotal.toLocaleString():'—'}</td><td>${i.fyTotal>0?`<span class="tag ${tdsClass}" style="font-size:10px;">${tdsLabel}</span>`:'—'}</td><td style="font-weight:600;">${i.net>0?'₹'+i.net.toLocaleString():'—'}</td><td>${i.status==='Paid'?'<span class="tag tag-green">Paid</span>':i.status==='Pending'?'<span class="tag tag-amber">Pending</span>':'<span class="tag tag-gray">N/A</span>'}</td><td style="font-size:12px;color:var(--text-muted);">${i.payDate}</td><td><div class="actions-cell">${i.net>0?`<button class="btn btn-primary btn-sm" onclick="openPayslipModal(${i.id})">Payslip</button>`:''}${i.role!=='Admin'?`<button class="btn btn-secondary btn-sm" onclick="openTeamPanel(${i.id})">View</button>`:''}</div></td></tr>`;
+      }).join('')}</tbody>
+    </table></div>
+  </div>
+  <div style="margin-top:10px;padding:10px 14px;background:var(--cream-dark);border-radius:var(--radius);font-size:11px;color:var(--text-muted);">Professional payment records generated from studio-entered data. Not statutory payroll. Please confirm with your accountant if required.</div>
+</div>
+
+<div id="pay-calc-v" class="hidden">
+  <div class="section-grid" style="align-items:start;">
+    <div class="card">
+      <div class="card-header"><h3>Instructor Pay Calculator</h3></div>
+      <div class="card-body">
+        <div class="form-group"><label>Team Member</label><select id="calc-member" onchange="updatePayCalc()"><option value="0">Ravi Kumar</option><option value="1">Neha Joshi</option><option value="2">Aamir Khan</option><option value="3">Meera Iyer</option></select></div>
+        <div class="form-row"><div class="form-group"><label>Pay Period Start</label><input type="date" value="2025-05-01"></div><div class="form-group"><label>Pay Period End</label><input type="date" value="2025-05-31"></div></div>
+        <div class="form-group"><label>Pay Model</label><select id="calc-model" onchange="updatePayCalc()"><option>Per Class / Session</option><option>Fixed Monthly</option><option>Per Student / Hour</option><option>Event / Workshop</option></select></div>
+        <div style="background:var(--cream);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;">
+          <div style="font-weight:600;margin-bottom:6px;color:var(--text-secondary);">Classes this period</div>
+          <div style="display:flex;flex-direction:column;gap:4px;" id="calc-class-list">
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--cream-border);"><span>Bollywood Dance — Morning</span><span style="font-weight:500;">14 sessions</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--cream-border);"><span>Kids Hip-Hop</span><span style="font-weight:500;">8 sessions</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Summer Dance Workshop</span><span style="font-weight:500;color:var(--blue);">Event: ₹2,000</span></div>
+          </div>
+        </div>
+        <div class="form-row"><div class="form-group"><label>Total Sessions / Classes</label><input type="number" value="22" id="calc-sessions" oninput="updatePayCalc()"></div><div class="form-group"><label>Rate per Session (₹)</label><input type="number" value="500" id="calc-rate" oninput="updatePayCalc()"></div></div>
+        <div class="form-row"><div class="form-group"><label>Event / Workshop Payout (₹)</label><input type="number" value="2000" id="calc-event" oninput="updatePayCalc()"></div><div class="form-group"><label>Additions (₹)</label><input type="number" value="500" id="calc-add" oninput="updatePayCalc()"></div></div>
+        <div class="form-group"><label>Other Deductions (₹)</label><input type="number" value="200" id="calc-ded" oninput="updatePayCalc()"></div>
+        <div class="toggle-row"><label>Apply TDS Deduction</label><label class="toggle"><input type="checkbox" id="tds-toggle" onchange="updatePayCalc()"><span class="slider"></span></label></div>
+        <div id="tds-pct-field" class="hidden" style="margin-top:10px;"><div class="form-group"><label>TDS % (default 10%)</label><input type="number" value="10" id="tds-pct" oninput="updatePayCalc()" min="0" max="100"></div></div>
+        <div id="tds-threshold-alert"></div>
+        <div class="pay-calc-result" id="pay-calc-result"></div>
+        <div class="form-row" style="margin-top:12px;"><div class="form-group"><label>Next Payment Date</label><input type="date" value="2025-05-31"></div><div class="form-group"><label>Payment Status</label><select><option>Pending</option><option>Scheduled</option><option>Paid</option></select></div></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="openPayslipModal(1)">Preview Payslip →</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>May 2025 Summary</h3></div>
+      <div class="card-body">
+        ${DEMO.instructors.filter(i=>i.net>0).map(i=>{
+          const tdsClass=i.fyTotal>=50000?'tag-red':i.fyTotal>=40000?'tag-amber':'tag-green';
+          const tdsLabel=i.fyTotal>=50000?'⚠ Crossed ₹50K':i.fyTotal>=40000?'Nearing ₹50K':'';
+          return `<div style="padding:10px 0;border-bottom:1px solid var(--cream-border);"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:500;font-size:13px;">${i.name}</div><div style="font-size:11px;color:var(--text-muted);">${i.model}</div>${tdsLabel?`<span class="tag ${tdsClass}" style="font-size:10px;margin-top:2px;">${tdsLabel}</span>`:'FY: ₹'+i.fyTotal.toLocaleString()}</div><div style="text-align:right;"><div style="font-weight:600;">₹${i.net.toLocaleString()}</div><div style="font-size:11px;color:var(--text-muted);">Pay by ${i.payDate}</div></div></div></div>`;
+        }).join('')}
+        <div style="display:flex;justify-content:space-between;padding:12px 0;font-weight:700;font-size:14px;"><span>Total Payable</span><span style="color:var(--terracotta);">₹${DEMO.instructors.reduce((a,i)=>a+i.net,0).toLocaleString()}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="pay-records-v" class="hidden">
+  <div class="card">
+    <div class="card-header"><h3>Payment Records</h3><select class="filter-select" style="font-size:12px;"><option>May 2025</option><option>April 2025</option><option>March 2025</option></select></div>
+    <div class="table-wrapper"><table>
+      <thead><tr><th>Member</th><th>Period</th><th>Model</th><th>FY Total</th><th>Net Pay</th><th>TDS</th><th>Paid On</th><th>Status</th><th></th></tr></thead>
+      <tbody>${DEMO.instructors.filter(i=>i.net>0).map(i=>`<tr><td style="font-weight:500;">${i.name}</td><td>May 2025</td><td style="font-size:12px;">${i.model}</td><td style="font-size:12px;">₹${i.fyTotal.toLocaleString()}</td><td style="font-weight:600;">₹${i.net.toLocaleString()}</td><td style="font-size:12px;color:var(--text-muted);">—</td><td style="font-size:12px;color:var(--text-muted);">${i.status==='Paid'?'5 May 2025':'—'}</td><td><span class="tag ${i.status==='Paid'?'tag-green':'tag-amber'}">${i.status}</span></td><td><button class="btn btn-secondary btn-sm" onclick="openPayslipModal(${i.id})">Payslip</button></td></tr>`).join('')}</tbody>
+    </table></div>
+  </div>
+</div>
+
+<div id="onboard-v" class="hidden">
+  <div class="card" style="max-width:600px;">
+    <div class="card-header"><h3>Freelance Instructor Onboarding Message</h3></div>
+    <div class="card-body">
+      <div class="form-group"><label>Select Team Member</label><select id="onboard-instructor">${DEMO.instructors.slice(0,4).map(i=>`<option>${i.name}</option>`).join('')}</select></div>
+      <div style="background:var(--cream);border-radius:12px;padding:14px;margin-bottom:12px;"><div class="wa-bubble" style="max-width:100%;">Hi *Ravi Kumar*,
+
+Welcome to *Apex Dance & Fitness Studio*. We are happy to have you with us.
+
+Please read these simple points and confirm:
+
+*1. Work Type*
+You will be working with us as a freelance instructor.
+
+*2. Payment & TDS*
+Your payment will be as discussed: [per class / monthly / workshop basis].
+Payment date: [date].
+If your total payment crosses ₹50,000 in a financial year, 10% TDS may be deducted as per rules. We will inform you before this.
+
+*3. Classes & Updates*
+Please take your classes on time, mark attendance, and inform us early if you need leave or cannot take a class.
+
+*4. Safety & Studio Students*
+Please keep students/customers safe and maintain good behaviour during classes.
+Please do not contact studio students, parents, customers, or leads for outside personal classes.
+
+*5. Notice & Documents*
+If you want to stop taking classes, please give [X days/weeks] notice.
+For our records, please share your full name, PAN card, Aadhaar card, and bank details.
+
+Please reply *"I accept"* to confirm.
+
+Thank you,
+Priya Sharma
+Apex Dance & Fitness Studio</div></div>
+      <div style="background:var(--cream-dark);border-radius:8px;padding:10px;font-size:11px;color:var(--text-muted);margin-bottom:12px;">Studios should review this message with their accountant/legal advisor if required. This is not legal advice.</div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-whatsapp" onclick="toast('Opening WhatsApp for onboarding...')">Open WhatsApp ↗</button><button class="btn btn-secondary" onclick="toast('Marked as sent')">Mark Sent</button></div>
+    </div>
+  </div>
+</div>`;
+SCREEN_INIT['team-pay']=()=>{
+  window.switchTeamTab=(el,viewId)=>{ document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); ['team-list-v','pay-calc-v','pay-records-v','onboard-v'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==viewId)); if(viewId==='pay-calc-v') updatePayCalc(); };
+  window.updatePayCalc=()=>{
+    const sessions=parseInt(document.getElementById('calc-sessions').value)||0;
+    const rate=parseInt(document.getElementById('calc-rate').value)||0;
+    const eventPay=parseInt(document.getElementById('calc-event').value)||0;
+    const add=parseInt(document.getElementById('calc-add').value)||0;
+    const ded=parseInt(document.getElementById('calc-ded').value)||0;
+    const applyTds=document.getElementById('tds-toggle').checked;
+    const tdsPct=parseFloat(document.getElementById('tds-pct').value)||10;
+    document.getElementById('tds-pct-field').classList.toggle('hidden',!applyTds);
+    const base=sessions*rate;
+    const gross=base+eventPay+add-ded;
+    const tdsAmt=applyTds?Math.round(gross*tdsPct/100):0;
+    const net=gross-tdsAmt;
+    // FY threshold alert
+    const memberIdx=parseInt(document.getElementById('calc-member').value)||0;
+    const m=DEMO.instructors[memberIdx];
+    const alertBox=document.getElementById('tds-threshold-alert');
+    if(m&&m.fyTotal>=50000){
+      alertBox.innerHTML=`<div class="tds-alert danger">⚠ ${m.name} has crossed ₹50,000 total payments this financial year (₹${m.fyTotal.toLocaleString()}). You may need to communicate TDS deduction clearly before the next payout. Please confirm with your accountant if required.</div>`;
+    } else if(m&&m.fyTotal>=40000){
+      alertBox.innerHTML=`<div class="tds-alert warn">⚡ ${m.name} is nearing ₹50,000 total payments this financial year (₹${m.fyTotal.toLocaleString()}). Please review whether TDS communication is needed. Please confirm with your accountant if required.</div>`;
+    } else {
+      alertBox.innerHTML=`<div class="tds-alert ok">✓ ${m?m.name+' is':'Instructor is'} below ₹50,000 total payments this financial year.</div>`;
+    }
+    document.getElementById('pay-calc-result').innerHTML=`
+      <div class="pay-line"><span>Base Pay (${sessions} × ₹${rate})</span><span>₹${base.toLocaleString()}</span></div>
+      <div class="pay-line"><span>Event / Workshop Payout</span><span>+₹${eventPay.toLocaleString()}</span></div>
+      <div class="pay-line"><span>Additions</span><span style="color:var(--sage);">+₹${add.toLocaleString()}</span></div>
+      <div class="pay-line"><span>Deductions</span><span style="color:var(--terracotta);">-₹${ded.toLocaleString()}</span></div>
+      ${applyTds?`<div class="pay-line tds"><span>TDS @ ${tdsPct}%</span><span>-₹${tdsAmt.toLocaleString()}</span></div>`:''}
+      <div class="pay-line total"><span>Net Payable</span><span>₹${net.toLocaleString()}</span></div>`;
+  };
+  updatePayCalc();
+  window.openTeamPanel=(id)=>{
+    const m=DEMO.instructors.find(x=>x.id===id);
+    const tdsClass=m.fyTotal>=50000?'tag-red':m.fyTotal>=40000?'tag-amber':'tag-green';
+    const tdsLabel=m.fyTotal>=50000?'Crossed ₹50K':m.fyTotal>=40000?'Nearing ₹50K':'Below ₹50K';
+    openPanel(`<div class="side-panel-header"><div><div style="font-weight:600;font-size:16px;">${m.name}</div><div style="font-size:12px;color:var(--text-muted);">${m.role}</div></div><button class="close-btn" onclick="closePanel()">×</button></div>
+    <div class="side-panel-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        ${[['Phone',m.phone],['Pay Model',m.model],['Rate',m.rate?'₹'+m.rate+'/session':'—'],['Sessions',m.sessions||'—'],['FY Total','₹'+m.fyTotal.toLocaleString()],['Pay Date',m.payDate]].map(([l,v])=>`<div style="background:var(--cream);border-radius:8px;padding:10px;"><div style="font-size:10px;font-weight:600;color:var(--text-muted);margin-bottom:2px;">${l.toUpperCase()}</div><div style="font-size:13px;font-weight:500;">${v}</div></div>`).join('')}
+      </div>
+      <div style="margin-bottom:12px;"><span class="tag ${tdsClass}">TDS: ${tdsLabel}</span></div>
+      ${m.fyTotal>=40000?`<div class="tds-alert ${m.fyTotal>=50000?'danger':'warn'}" style="margin-bottom:12px;">${m.fyTotal>=50000?`⚠ This instructor has crossed ₹50,000 total payments. Please review TDS deduction before next payout. Confirm with your accountant.`:`⚡ This instructor is nearing ₹50,000 total payments. Please review whether TDS communication is needed. Confirm with your accountant.`}</div>`:''}
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">BATCHES</div>
+      <div style="margin-bottom:14px;">${m.batches.length?m.batches.map(b=>`<span class="tag tag-gray" style="margin:2px;">${b}</span>`).join(''):'<span style="color:var(--text-muted);font-size:13px;">No batches</span>'}</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">${m.net>0?`<button class="btn btn-primary" onclick="closePanel();openPayslipModal(${m.id})">View Payslip</button>`:''}
+      <button class="btn btn-secondary" onclick="toast('Edit ${m.name}')">Edit Profile</button></div>
+    </div>`);
+  };
+  window.openPayslipModal=(id)=>{
+    const m=DEMO.instructors.find(x=>x.id===id); if(!m) return;
+    const applyTds=m.id===1; // Ravi has crossed 50K
+    const tdsAmt=applyTds?Math.round(m.net*0.1):0;
+    const netAfterTds=m.net-tdsAmt;
+    openModal(`<div class="modal modal-lg"><div class="modal-header"><h3>Payslip — ${m.name}</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+    <div class="modal-body">
+      <div class="payslip-preview">
+        <div class="payslip-header"><h3>Apex Dance &amp; Fitness Studio</h3><p>FC Road, Shivajinagar, Pune · apexdance@upi</p><div style="margin-top:6px;font-size:11px;font-weight:600;letter-spacing:1px;color:var(--text-muted);">PAYMENT RECORD — MAY 2025</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+          ${[['Team Member',m.name],['Role',m.role],['Pay Period','1 May – 31 May 2025'],['Pay Model',m.model],['Sessions',m.sessions||'—'],['Rate',m.rate?'₹'+m.rate+'/session':'—'],['Next Pay Date',m.payDate],['FY Total (to date)','₹'+m.fyTotal.toLocaleString()]].map(([l,v])=>`<div><div style="font-size:10px;font-weight:600;color:var(--text-muted);">${l.toUpperCase()}</div><div style="font-size:13px;font-weight:500;margin-top:2px;">${v}</div></div>`).join('')}
+        </div>
+        <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">CLASS / SESSION BREAKDOWN</div>
+        <div style="background:var(--cream);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;">${m.batches.map(b=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--cream-border);"><span>${b}</span><span style="font-weight:500;">${Math.round(m.sessions/m.batches.length)} sessions</span></div>`).join('')}<div style="display:flex;justify-content:space-between;padding:4px 0;color:var(--blue);"><span>Summer Dance Workshop</span><span style="font-weight:500;">Event payout: ₹2,000</span></div></div>
+        <div class="invoice-total-box">
+          <div class="invoice-total-row"><span>Base Pay (${m.sessions} × ₹${m.rate})</span><span>₹${m.base.toLocaleString()}</span></div>
+          <div class="invoice-total-row"><span>Event Payout</span><span>+₹2,000</span></div>
+          <div class="invoice-total-row"><span>Additions</span><span style="color:var(--sage);">+₹${m.additions.toLocaleString()}</span></div>
+          <div class="invoice-total-row"><span>Deductions</span><span style="color:var(--terracotta);">-₹${m.deductions.toLocaleString()}</span></div>
+          ${applyTds?`<div class="invoice-total-row" style="color:#8B4513;"><span>TDS Deducted (10%)</span><span>-₹${tdsAmt.toLocaleString()}</span></div>`:''}
+          <div class="invoice-total-row main"><span>Net Payable</span><span style="color:var(--terracotta);">₹${applyTds?netAfterTds.toLocaleString():m.net.toLocaleString()}</span></div>
+        </div>
+        ${applyTds?`<div class="tds-alert danger" style="margin-top:10px;">TDS deduction applied as entered by studio. TDS @ 10% deducted: ₹${tdsAmt.toLocaleString()}. FY total has crossed ₹50,000. Please confirm with your accountant if required.</div>`:''}
+        <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;"><div>Status: <span class="tag ${m.status==='Paid'?'tag-green':'tag-amber'}">${m.status}</span></div><div style="color:var(--text-muted);">${m.status==='Paid'?'Paid on 5 May 2025':''}</div></div>
+        <div class="payslip-disclaimer">Professional payment record generated from studio-entered data. This is not a statutory payslip and does not imply payroll compliance. Studios should confirm with their accountant for statutory requirements.</div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Close</button><button class="btn btn-secondary" onclick="toast('Downloading PDF...')">Export PDF</button><button class="btn btn-whatsapp" onclick="closeModal();toast('Opening WhatsApp...')">Send via WhatsApp</button></div>
+    </div>`);
+  };
+};
+
+// ----------- LEAVE & ROSTER -----------
+SCREENS['roster']=()=>`
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+  <div class="filter-tab-group">
+    <button class="filter-tab active" onclick="switchRosterTab(this,'roster-monthly')">Monthly Roster</button>
+    <button class="filter-tab" onclick="switchRosterTab(this,'roster-weekly')">Week View</button>
+    <button class="filter-tab" onclick="switchRosterTab(this,'roster-instructor')">Instructor View</button>
+    <button class="filter-tab" onclick="switchRosterTab(this,'roster-leave')">Leave &amp; Availability</button>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn btn-secondary btn-sm" onclick="toast('Roster exported as PDF')">Export PDF</button>
+    <button class="btn btn-primary btn-sm" onclick="openShareRosterModal()">Preview &amp; Send</button>
+  </div>
+</div>
+
+<div id="roster-monthly">
+  <div class="card" style="margin-bottom:12px;">
+    <div class="card-body" style="padding:12px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-weight:600;font-size:14px;">May 2025</span>
+          <span class="tag tag-amber">Draft</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="toast('Roster created from batches','success')">＋ Create from Batches</button>
+          <button class="btn btn-secondary btn-sm" onclick="toast('Edit mode enabled')">Edit</button>
+          <button class="btn btn-sage btn-sm" onclick="toast('Roster finalised','success')">Finalise</button>
+          <button class="btn btn-secondary btn-sm" onclick="toast('Revision started')">Revise</button>
+          <button class="btn btn-primary btn-sm" onclick="openShareRosterModal()">Preview &amp; Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Monthly Roster — May 2025</h3><span style="font-size:12px;color:var(--text-muted);">All instructors · 31 days</span></div>
+    <div class="card-body" style="overflow-x:auto;">
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--cream-border);border-radius:var(--radius);overflow:hidden;min-width:560px;">
+        ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div style="background:var(--cream);padding:7px;font-size:11px;font-weight:600;color:var(--text-muted);text-align:center;">${d}</div>`).join('')}
+        ${[
+          {d:'1',items:['Bollywood 7am','Yoga 6am']},{d:'2',items:['Zumba 6pm','Karate 5pm']},{d:'3',items:['Bollywood 7am','Yoga 6am']},{d:'4',items:['Zumba 6pm','Karate 5pm']},{d:'5',items:['Bollywood 7am','Yoga 6am']},{d:'6',items:['Kids 10am','Zumba 6pm']},{d:'7',items:[]},
+          {d:'8',items:['Bollywood 7am','Yoga 6am']},{d:'9',items:['Zumba 6pm']},{d:'10',items:['Bollywood 7am','Yoga 6am']},{d:'11',items:['Zumba 6pm']},{d:'12',items:['Bollywood 7am','Yoga 6am']},{d:'13',items:['Kids 10am','Zumba 6pm']},{d:'14',items:[]},
+          {d:'15',items:['Bollywood 7am','Yoga 6am']},{d:'16',items:['Zumba 6pm','Karate 5pm']},{d:'17',items:['Bollywood 7am','Yoga 6am']},{d:'18',items:['Karate 5pm']},{d:'19',items:['Bollywood 7am','Yoga 6am']},{d:'20',items:['Kids 10am']},{d:'21',items:[]},
+          {d:'22',items:['Bollywood 7am','Yoga 6am']},{d:'23',items:['Zumba 6pm','Karate 5pm']},{d:'24',items:['Bollywood 7am','Yoga 6am']},{d:'25',items:['Zumba 6pm','Karate 5pm']},{d:'26',items:['Yoga 6am']},{d:'27',items:['Kids 10am','Zumba 6pm']},{d:'28',items:[]},
+          {d:'29',items:['Bollywood 7am','Yoga 6am']},{d:'30',items:['Zumba 6pm']},{d:'31',items:['Bollywood 7am','Yoga 6am']},{d:'',items:[]},{d:'',items:[]},{d:'',items:[]},{d:'',items:[]},
+        ].map(c=>`<div style="background:var(--white);padding:6px;min-height:60px;"><div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:3px;">${c.d}</div>${c.items.map(i=>`<div class="roster-batch-tag" style="margin-bottom:2px;display:block;">${i}</div>`).join('')}</div>`).join('')}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="roster-weekly" class="hidden">
+  <div class="card">
+    <div class="card-header"><h3>Week of 5–11 May 2025</h3><span style="font-size:12px;color:var(--text-muted);">All instructors</span></div>
+    <div class="card-body" style="overflow-x:auto;">
+      <div class="roster-grid">
+        <div class="roster-cell header">Instructor</div>
+        ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="roster-cell header">${d}</div>`).join('')}
+        ${[
+          {name:'Ravi Kumar',schedule:['Bollywood 7am','—','Bollywood 7am','—','Bollywood 7am','Kids 10am','—']},
+          {name:'Neha Joshi',schedule:['—','Zumba 6pm','—','Zumba 6pm','—','Zumba 6pm','—']},
+          {name:'Aamir Khan',schedule:['Yoga 6am','Yoga 6am','Yoga 6am','Yoga 6am','Yoga 6am','—','—']},
+          {name:'Meera Iyer',schedule:['—','Karate 5pm','—','Karate 5pm','LEAVE','—','—']},
+        ].map(r=>`<div class="roster-cell" style="font-weight:500;font-size:12px;">${r.name}</div>${r.schedule.map(s=>`<div class="roster-cell">${s==='LEAVE'?`<span class="roster-leave">On Leave</span>`:s==='—'?`<span style="color:var(--cream-border);">—</span>`:`<span class="roster-batch-tag">${s}</span>`}</div>`).join('')}`).join('')}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="roster-instructor" class="hidden">
+  <div class="card">
+    <div class="card-header"><h3>Instructor View — May 2025</h3><select style="font-size:13px;padding:4px 8px;border:1px solid var(--cream-border);border-radius:6px;background:var(--white);" onchange="toast('Filtered by instructor')"><option>All Instructors</option>${DEMO.instructors.slice(0,4).map(i=>`<option>${i.name}</option>`).join('')}</select></div>
+    <div class="card-body">
+      ${[
+        {name:'Ravi Kumar',classes:[{day:'Mon/Wed/Fri',time:'7:00 am',batch:'Bollywood Basics'},{day:'Sat',time:'10:00 am',batch:'Kids Hip-Hop'}]},
+        {name:'Neha Joshi',classes:[{day:'Tue/Thu/Sat',time:'6:00 pm',batch:'Zumba Fitness'}]},
+        {name:'Aamir Khan',classes:[{day:'Mon–Fri',time:'6:00 am',batch:'Morning Yoga'}]},
+        {name:'Meera Iyer',classes:[{day:'Tue/Thu',time:'5:00 pm',batch:'Karate Basics'}]},
+      ].map(ins=>`
+      <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--cream-border);">
+        <div style="font-weight:600;font-size:13px;margin-bottom:8px;color:var(--terracotta);">👤 ${ins.name}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${ins.classes.map(c=>`<div style="background:var(--cream);border-radius:8px;padding:8px 12px;font-size:12px;"><div style="font-weight:600;">${c.batch}</div><div style="color:var(--text-muted);">${c.day} · ${c.time}</div></div>`).join('')}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+
+<div id="roster-leave" class="hidden">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button class="btn btn-primary btn-sm" onclick="openLeaveModal()">＋ Record Leave</button></div>
+  <div class="card">
+    <div class="card-header"><h3>Leave Requests &amp; Availability</h3></div>
+    <div class="table-wrapper"><table>
+      <thead><tr><th>Instructor</th><th>Dates</th><th>Reason</th><th>Affected Batches</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:500;">Meera Iyer</td><td>9 May 2025</td><td>Personal</td><td>Karate Basics — Fri</td><td><span class="tag tag-green">Approved</span></td><td><button class="btn btn-ghost btn-sm">View</button></td></tr>
+        <tr><td style="font-weight:500;">Neha Joshi</td><td>15–16 May 2025</td><td>Family event</td><td>Zumba — Thu, Sat</td><td><span class="tag tag-amber">Pending</span></td><td><div style="display:flex;gap:4px;"><button class="btn btn-sage btn-sm" onclick="toast('Leave approved','success')">Approve</button><button class="btn btn-secondary btn-sm" onclick="toast('Leave declined')">Decline</button></div></td></tr>
+        <tr><td style="font-weight:500;">Ravi Kumar</td><td>22 May 2025</td><td>Travel</td><td>Bollywood Morning</td><td><span class="tag tag-amber">Pending</span></td><td><div style="display:flex;gap:4px;"><button class="btn btn-sage btn-sm" onclick="toast('Leave approved','success')">Approve</button><button class="btn btn-secondary btn-sm" onclick="toast('Leave declined')">Decline</button></div></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>`;
+SCREEN_INIT['roster']=()=>{
+  window.switchRosterTab=(el,viewId)=>{ document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); ['roster-monthly','roster-weekly','roster-instructor','roster-leave'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==viewId)); };
+  window.openLeaveModal=()=>openModal(`<div class="modal"><div class="modal-header"><h3>Record Leave / Unavailability</h3><button class="close-btn" onclick="closeModal()">×</button></div><div class="modal-body"><div class="form-group"><label>Team Member</label><select>${DEMO.instructors.slice(0,4).map(i=>`<option>${i.name}</option>`).join('')}</select></div><div class="form-row"><div class="form-group"><label>From Date</label><input type="date"></div><div class="form-group"><label>To Date</label><input type="date"></div></div><div class="form-group"><label>Reason</label><input placeholder="e.g. Personal, Medical, Festival"></div><div class="form-group"><label>Note for Studio</label><textarea placeholder="Any substitute arrangements needed?"></textarea></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('Leave recorded','success')">Save</button></div></div>`);
+  window.openShareRosterModal=()=>openModal(`<div class="modal modal-lg"><div class="modal-header"><h3>Share Roster on WhatsApp</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label>Send To Group</label><select id="roster-group"><option>All Team Group</option><option>Dance Instructors Group</option><option>Fitness Team Group</option><option>Kids Batch Team Group</option></select></div>
+    <div class="form-group"><label>Format</label><div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" id="fmt-text-btn" onclick="setRosterFormat('text')">Text</button><button class="btn btn-secondary btn-sm" id="fmt-table-btn" onclick="setRosterFormat('table')">Table</button><button class="btn btn-secondary btn-sm" id="fmt-pdf-btn" onclick="setRosterFormat('pdf')">PDF</button><button class="btn btn-secondary btn-sm" id="fmt-png-btn" onclick="setRosterFormat('png')">PNG</button></div></div>
+    <div style="background:var(--cream);border-radius:12px;padding:14px;margin-bottom:12px;">
+      <div class="wa-bubble" id="roster-wa-preview" style="max-width:100%;">📅 *Weekly Roster — 5–11 May 2025*
+Apex Dance & Fitness Studio
+
+*Ravi Kumar:*
+Mon: Bollywood 7am
+Wed: Bollywood 7am
+Fri: Bollywood 7am
+Sat: Kids Hip-Hop 10am
+
+*Neha Joshi:*
+Tue: Zumba 6pm
+Thu: Zumba 6pm
+Sat: Zumba 6pm
+
+*Aamir Khan:*
+Mon–Fri: Yoga 6am
+
+*Meera Iyer:*
+Tue: Karate 5pm
+Thu: Karate 5pm
+Fri: ON LEAVE
+
+Please confirm your schedules. Thank you 🙏
+– Apex Dance Studio</div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-secondary" onclick="closeModal();toast('Roster marked as shared')">Mark Shared</button><button class="btn btn-whatsapp" onclick="closeModal();toast('Opening WhatsApp...')">Open WhatsApp ↗</button></div>
+  </div>`);
+  window.setRosterFormat=(fmt)=>{
+    document.getElementById('fmt-text-btn').className=fmt==='text'?'btn btn-primary btn-sm':'btn btn-secondary btn-sm';
+    document.getElementById('fmt-table-btn').className=fmt==='table'?'btn btn-primary btn-sm':'btn btn-secondary btn-sm';
+    document.getElementById('fmt-pdf-btn').className=fmt==='pdf'?'btn btn-primary btn-sm':'btn btn-secondary btn-sm';
+    document.getElementById('fmt-png-btn').className=fmt==='png'?'btn btn-primary btn-sm':'btn btn-secondary btn-sm';
+    const p=document.getElementById('roster-wa-preview');
+    if(!p) return;
+    if(fmt==='table') p.innerHTML=`📅 *Weekly Roster — 5–11 May 2025*\n\n| Instructor | Mon | Tue | Wed | Thu | Fri | Sat |\n|---|---|---|---|---|---|---|\n| Ravi Kumar | Bollywood 7am | - | Bollywood 7am | - | Bollywood 7am | Kids 10am |\n| Neha Joshi | - | Zumba 6pm | - | Zumba 6pm | - | Zumba 6pm |\n| Aamir Khan | Yoga 6am | Yoga 6am | Yoga 6am | Yoga 6am | Yoga 6am | - |\n| Meera Iyer | - | Karate 5pm | - | Karate 5pm | LEAVE | - |\n\n– Apex Dance Studio`;
+    else if(fmt==='pdf') p.innerHTML=`<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:13px;">📄 <strong>PDF preview</strong><br><br>Roster will be exported as a formatted PDF.<br>Share the file link in your WhatsApp group.<br><br><button class="btn btn-secondary btn-sm" onclick="toast('PDF generated','success')">Generate PDF</button></div>`;
+    else if(fmt==='png') p.innerHTML=`<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:13px;">🖼️ <strong>PNG preview</strong><br><br>Roster will be saved as an image.<br>You can share it directly in your WhatsApp group.<br><br><button class="btn btn-secondary btn-sm" onclick="toast('PNG generated','success')">Generate PNG</button></div>`;
+    else p.textContent=`📅 *Weekly Roster — 5–11 May 2025*\nApex Dance & Fitness Studio\n\n*Ravi Kumar:*\nMon: Bollywood 7am\nWed: Bollywood 7am\nFri: Bollywood 7am\nSat: Kids Hip-Hop 10am\n\n*Neha Joshi:*\nTue: Zumba 6pm\nThu: Zumba 6pm\nSat: Zumba 6pm\n\n*Aamir Khan:*\nMon–Fri: Yoga 6am\n\n*Meera Iyer:*\nTue: Karate 5pm\nThu: Karate 5pm\nFri: ON LEAVE\n\nPlease confirm your schedules 🙏\n– Apex Dance Studio`;
+    toast('Format updated');
+  };
+};
+
+// ----------- LEADS -----------
+SCREENS['leads']=()=>`
+<div class="filter-bar">
+  <input class="search-input" placeholder="🔍 Search leads...">
+  <select class="filter-select"><option>All Programs</option>${DEMO.batches.map(b=>`<option>${b.program}</option>`).join('')}</select>
+  <div class="filter-tab-group"><button class="filter-tab active" onclick="setLeadFilter(this)">All</button><button class="filter-tab" onclick="setLeadFilter(this)">New</button><button class="filter-tab" onclick="setLeadFilter(this)">Contacted</button><button class="filter-tab" onclick="setLeadFilter(this)">Converted</button></div>
+  <button class="btn btn-primary btn-sm" onclick="openAddLeadModal()" style="margin-left:auto;">＋ Add Lead</button>
+</div>
+<div class="card"><div class="table-wrapper"><table>
+  <thead><tr><th>Name</th><th>Phone</th><th>Source</th><th>Interested In</th><th>Follow-up</th><th>Status</th><th></th></tr></thead>
+  <tbody>${DEMO.leads.map(l=>`<tr><td style="font-weight:500;">${l.name}</td><td style="font-size:12px;">${l.phone}</td><td><span class="tag tag-gray">${l.source}</span></td><td style="font-size:12px;">${l.program}</td><td style="font-size:12px;">${l.followup}</td><td><span class="lead-status-dot ${l.status}"></span>${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</td><td><div class="actions-cell"><button class="btn btn-whatsapp btn-sm" onclick="toast('Opening WhatsApp...')">WhatsApp</button><button class="btn btn-secondary btn-sm" onclick="toast('Lead details')">View</button></div></td></tr>`).join('')}
+  </tbody>
+</table></div></div>`;
+SCREEN_INIT['leads']=()=>{
+  window.setLeadFilter=(el)=>{document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');};
+  window.openAddLeadModal=()=>openModal(`<div class="modal"><div class="modal-header"><h3>Add New Lead</h3><button class="close-btn" onclick="closeModal()">×</button></div><div class="modal-body"><div class="form-row"><div class="form-group"><label>Name</label><input placeholder="Lead name"></div><div class="form-group"><label>Phone</label><input placeholder="9XXXXXXXXX"></div></div><div class="form-row"><div class="form-group"><label>Source</label><select><option>Walk-in</option><option>Instagram</option><option>WhatsApp</option><option>Referral</option><option>Google</option></select></div><div class="form-group"><label>Interested Program</label><select><option>— Select —</option>${DEMO.batches.map(b=>`<option>${b.program}</option>`).join('')}</select></div></div><div class="form-row"><div class="form-group"><label>Follow-up Date</label><input type="date"></div><div class="form-group"><label>Status</label><select><option>new</option><option>contacted</option><option>converted</option></select></div></div><div class="form-group"><label>Notes</label><textarea placeholder="What they said, what they want..."></textarea></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('Lead added','success')">Add Lead</button></div></div>`);
+};
+
+// ----------- REPORTS -----------
+SCREENS['reports']=()=>`
+<div style="max-width:600px;">
+  <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Download reports for your studio. All data is from your current records.</p>
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    ${[['Customer List','All enrolled customers with contact and batch details','customer-list.csv'],['Fee Report — May 2025','All customer fees, paid, pending, overdue','fee-report-may.csv'],['Attendance Summary','Batch-wise attendance for selected date range','attendance-may.csv'],['Event Participants','Summer Dance Workshop participant list with payment status','workshop-participants.csv'],['Instructor Pay Records','May 2025 payment records for all team members','instructor-pay-may.csv'],['Certificate Log','All generated certificates with participant and event details','certificates-log.csv'],['Leads Report','Inquiry and trial lead tracking','leads-report.csv']].map(([title,desc,file])=>`<div class="card"><div class="card-body" style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;"><div><div style="font-weight:600;font-size:13px;margin-bottom:2px;">${title}</div><div style="font-size:12px;color:var(--text-muted);">${desc}</div></div><button class="btn btn-secondary btn-sm" onclick="toast('Downloading ${file}...')">⬇ Export CSV</button></div></div>`).join('')}
+  </div>
+</div>`;
+
+// ----------- SETTINGS -----------
+SCREENS['settings']=()=>`
+<div style="max-width:600px;display:flex;flex-direction:column;gap:14px;">
+  ${[{title:'Studio Profile',fields:[['Studio Name','Apex Dance & Fitness Studio'],['Owner Name','Priya Sharma'],['City','Pune, Maharashtra'],['Phone','9800012345']]},{title:'Payment Settings',fields:[['UPI ID','apexdance@upi'],['Payment Note','Include your name in UPI reference']]},{title:'Lite Plan Limits',fields:[['Active Customers','Up to 150'],['Active Batches','Up to 10'],['Instructors','Up to 5'],['Plan','Studio Set Go Lite · ₹1,499/month']]}].map(s=>`<div class="card"><div class="card-header"><h3>${s.title}</h3><button class="btn btn-secondary btn-sm" onclick="toast('Editing ${s.title}')">Edit</button></div><div class="card-body"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${s.fields.map(([l,v])=>`<div><div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:2px;">${l.toUpperCase()}</div><div style="font-size:13px;">${v}</div></div>`).join('')}</div></div></div>`).join('')}
+  <div class="card" style="border-color:var(--terracotta-light);"><div class="card-body" style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:600;">Upgrade to Studio Set Go Pro</div><div style="font-size:12px;color:var(--text-muted);">Automated WhatsApp, payment gateway, multi-branch and more</div></div><button class="btn btn-primary btn-sm">Learn More →</button></div></div>
+</div>`;
+
+// ============================================================
+// INSTRUCTOR SCREENS
+// ============================================================
+SCREENS['instr-dashboard']=()=>`
+<div class="stat-grid" style="grid-template-columns:repeat(3,1fr);">
+  <div class="stat-card terracotta"><div class="stat-label">My Batches</div><div class="stat-value">2</div><div class="stat-sub">Bollywood, Kids Hip-Hop</div></div>
+  <div class="stat-card amber"><div class="stat-label">Attendance Pending</div><div class="stat-value" style="color:var(--amber);">1</div><div class="stat-sub">Today's class</div></div>
+  <div class="stat-card sage"><div class="stat-label">Projected Pay</div><div class="stat-value" style="color:var(--sage);">₹13,300</div><div class="stat-sub">May 2025 · 22 sessions so far</div></div>
+</div>
+
+<!-- VOUCHER REMINDER -->
+<div style="background:var(--amber-light);border:1px solid #F5DFA0;border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
+  <div>
+    <div style="font-weight:600;font-size:13px;">📄 Submit your payment voucher by 28 May 2025</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Status: Not submitted &nbsp;·&nbsp; Optional feature enabled by studio</div>
+  </div>
+  <button class="btn btn-primary btn-sm" onclick="showScreen('instr-voucher')">Generate Voucher →</button>
+</div>
+
+<div class="section-grid thirds">
+  <div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header">
+        <h3 id="classes-tab-title">Classes</h3>
+        <div class="filter-tab-group"><button class="filter-tab active" onclick="switchClassTab(this,'today-classes')">Today</button><button class="filter-tab" onclick="switchClassTab(this,'week-classes')">This Week</button></div>
+      </div>
+      <div id="today-classes" class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="border:1px solid var(--cream-border);border-radius:var(--radius);padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div><div style="font-weight:600;">Bollywood Dance — Morning</div><div style="font-size:12px;color:var(--text-muted);">7:00–8:00 AM · 12 enrolled</div></div>
+            <button class="btn btn-primary btn-sm" onclick="showScreen('instr-attendance')">Mark Attendance</button>
+          </div>
+        </div>
+        <div style="border:1px solid var(--cream-border);border-radius:var(--radius);padding:12px;opacity:0.6;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div><div style="font-weight:600;">Kids Hip-Hop</div><div style="font-size:12px;color:var(--text-muted);">Sat 10:00–11:00 AM · 9 enrolled</div></div>
+            <span class="tag tag-gray">Weekend</span>
+          </div>
+        </div>
+      </div>
+      <div id="week-classes" class="hidden card-body" style="padding:12px 16px;">
+        ${[
+          {day:'Mon',batch:'Bollywood Dance — Morning',time:'7:00–8:00 AM',enrolled:12},
+          {day:'Tue',batch:'No class',time:'',enrolled:0},
+          {day:'Wed',batch:'Bollywood Dance — Morning',time:'7:00–8:00 AM',enrolled:12},
+          {day:'Thu',batch:'No class',time:'',enrolled:0},
+          {day:'Fri',batch:'Bollywood Dance — Morning',time:'7:00–8:00 AM',enrolled:12},
+          {day:'Sat',batch:'Kids Hip-Hop',time:'10:00–11:00 AM',enrolled:9},
+          {day:'Sun',batch:'No class',time:'',enrolled:0},
+        ].map(c=>`<div class="week-class-card ${c.enrolled===0?'':''}">
+          <div class="week-class-day">${c.day}</div>
+          <div class="week-class-info">
+            <h4 style="${c.enrolled===0?'color:var(--text-muted);':''}">${c.batch}</h4>
+            ${c.time?`<p>${c.time} · ${c.enrolled} enrolled</p>`:'<p style="color:var(--text-muted);">Rest day</p>'}
+          </div>
+          ${c.enrolled>0?`<button class="btn btn-secondary btn-sm" onclick="showScreen('instr-attendance')">Mark →</button>`:''}
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Quick Actions</h3></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" style="justify-content:center;" onclick="showScreen('instr-attendance')">✓ Mark Attendance</button>
+        <button class="btn btn-secondary" style="justify-content:center;" onclick="showScreen('instr-leave')">📅 Request Leave</button>
+        <button class="btn btn-secondary" style="justify-content:center;" onclick="showScreen('instr-issue')">⚠ Report Issue</button>
+        <button class="btn btn-secondary" style="justify-content:center;" onclick="showScreen('instr-voucher')">📄 Payment Voucher</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="proj-pay-card" style="margin-bottom:14px;">
+      <div style="font-weight:600;font-size:14px;margin-bottom:10px;">Projected Pay — May 2025</div>
+      ${[['Pay Period','1–31 May 2025'],['Pay Model','Per Class · ₹500/session'],['Completed Classes','22'],['Upcoming Classes','—'],['Base Pay','₹11,000'],['Event Payout','₹2,000'],['Additions','₹500'],['Deductions','₹200']].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(44,36,32,0.08);font-size:13px;"><span style="color:var(--text-secondary);">${l}</span><span style="font-weight:500;">${v}</span></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;padding:10px 0;font-weight:700;font-size:15px;color:var(--terracotta);border-top:2px solid rgba(196,105,79,0.2);margin-top:4px;"><span>Projected Total</span><span>₹13,300</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Announcements</h3></div>
+      <div class="card-body" style="padding:12px 16px;">
+        <div class="announcement-card">
+          <h4>Summer Workshop — Instructor Briefing</h4>
+          <p>All instructors please attend on 15 May at 5:00 PM. Workshop starts 18 May.</p>
+          <div class="ann-meta">Priya Sharma · 7 May</div>
+        </div>
+        <div class="announcement-card" style="background:var(--blue-light);border-color:#B8D6F0;">
+          <h4>Attendance submission reminder</h4>
+          <p>Please mark attendance within 2 hours of class end time.</p>
+          <div class="ann-meta">Priya Sharma · 5 May</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+SCREEN_INIT['instr-dashboard']=()=>{
+  window.switchClassTab=(el,viewId)=>{
+    document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    ['today-classes','week-classes'].forEach(v=>{const el=document.getElementById(v);if(el)el.classList.toggle('hidden',v!==viewId);});
+  };
+};
+
+SCREENS['instr-classes']=()=>`
+<div style="max-width:560px;display:flex;flex-direction:column;gap:12px;">
+  <div style="font-size:13px;color:var(--text-muted);">9 May 2025, Friday</div>
+  ${DEMO.batches.filter(b=>b.instructor==='Ravi Kumar').map(b=>`
+  <div class="card"><div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <div><div style="font-weight:600;font-size:14px;margin-bottom:3px;">${b.name}</div><div style="font-size:12px;color:var(--text-muted);">${b.days} · ${b.time} · ${b.enrolled} enrolled</div></div>
+    <button class="btn btn-primary btn-sm" onclick="showScreen('instr-attendance')">Mark Attendance →</button>
+  </div></div>`).join('')}
+  <div class="card" style="border:2px dashed var(--cream-border);"><div class="card-body" style="text-align:center;color:var(--text-muted);padding:20px;font-size:12px;">No more classes today</div></div>
+</div>`;
+
+SCREENS['instr-attendance']=()=>`
+<div style="max-width:600px;">
+  <div class="filter-bar" style="margin-bottom:14px;">
+    <select class="filter-select" id="instr-batch-sel" onchange="renderInstrAtt()" style="flex:1;">
+      ${DEMO.batches.filter(b=>b.instructor==='Ravi Kumar').map(b=>`<option value="${b.name}">${b.name}</option>`).join('')}
+    </select>
+    <input type="date" class="filter-select" value="2025-05-09">
+    <span id="instr-att-badge" class="tag tag-amber">Not Submitted</span>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Mark Attendance</h3><span id="instr-att-sub" style="font-size:12px;color:var(--text-muted);">Loading...</span></div>
+    <div id="instr-att-tbody-wrapper">
+      <!-- rows rendered by JS -->
+    </div>
+    <div style="padding:14px 16px;border-top:1px solid var(--cream-border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="toast('Draft saved')">Save Draft</button>
+      <button class="btn btn-primary" onclick="submitInstrAtt()">Submit Attendance</button>
+    </div>
+  </div>
+</div>`;
+
+SCREEN_INIT['instr-attendance']=()=>{
+  window.renderInstrAtt=()=>{
+    const batch=document.getElementById('instr-batch-sel').value;
+    const students=DEMO.attendance[batch]||[];
+    const wrapper=document.getElementById('instr-att-tbody-wrapper');
+    wrapper.innerHTML=`<div style="display:flex;flex-direction:column;gap:2px;padding:8px 16px;">
+      ${students.map((s,i)=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--cream-border);gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:10px;flex:1;">
+          <span style="color:var(--text-muted);font-size:12px;width:20px;">${i+1}</span>
+          <span style="font-weight:500;font-size:14px;">${s.name}</span>
+        </div>
+        <div class="att-toggle">
+          <button class="att-btn present ${s.status==='present'?'active':''}" onclick="setAtt(this,'present')">Present</button>
+          <button class="att-btn absent ${s.status==='absent'?'active':''}" onclick="setAtt(this,'absent')">Absent</button>
+          <button class="att-btn late ${s.status==='late'?'active':''}" onclick="setAtt(this,'late')">Late</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+    document.getElementById('instr-att-sub').textContent=students.length+' customers';
+  };
+  window.submitInstrAtt=()=>{
+    const b=document.getElementById('instr-att-badge');
+    b.textContent='✓ Submitted'; b.className='tag tag-green';
+    toast('Attendance submitted','success');
+  };
+  window.setAtt=(btn,status)=>{
+    const t=btn.closest('.att-toggle');
+    t.querySelectorAll('.att-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+  renderInstrAtt();
+};
+
+SCREENS['instr-announcements']=()=>`
+<div style="max-width:540px;display:flex;flex-direction:column;gap:10px;">
+  <div class="announcement-card">
+    <h4>Summer Workshop — Instructor Briefing</h4>
+    <p>All instructors are requested to attend the pre-workshop briefing on 15 May at 5:00 PM at the studio. Workshop dates: 18–20 May 2025.</p>
+    <div class="ann-meta">From Priya Sharma (Owner) · 7 May 2025</div>
+  </div>
+  <div class="announcement-card" style="background:var(--blue-light);border-color:#B8D6F0;">
+    <h4>Attendance Submission Reminder</h4>
+    <p>Please mark attendance within 2 hours of each class. Late submissions affect studio reports.</p>
+    <div class="ann-meta">From Priya Sharma (Owner) · 5 May 2025</div>
+  </div>
+  <div class="announcement-card" style="background:var(--sage-light);border-color:#B0D4B2;">
+    <h4>New Customer Joining — Bollywood Morning</h4>
+    <p>Tanvi Bhat is joining the Bollywood Dance Morning batch from 12 May. Please welcome her.</p>
+    <div class="ann-meta">From Priya Sharma (Owner) · 4 May 2025</div>
+  </div>
+</div>`;
+
+SCREENS['instr-issue']=()=>`
+<div style="max-width:520px;">
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-header"><h3>Report an Issue</h3></div>
+    <div class="card-body">
+      <div class="form-group"><label>Issue Type</label><select><option>Customer Complaint</option><option>Batch / Schedule Change</option><option>Equipment / Facility</option><option>Payment / Pay Issue</option><option>Other</option></select></div>
+      <div class="form-group"><label>Related Batch</label><select><option>— None —</option>${DEMO.batches.map(b=>`<option>${b.name}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Description</label><textarea placeholder="Describe the issue clearly..."></textarea></div>
+      <div class="form-group"><label>Priority</label><select><option>Normal</option><option>Urgent</option></select></div>
+      <button class="btn btn-primary" onclick="toast('Issue reported to studio owner','success')">Submit Issue</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>My Open Issues</h3></div>
+    <div class="card-body">
+      <div class="empty-state" style="padding:20px;"><div class="empty-icon">✓</div><h4>No open issues</h4><p>All previous issues have been resolved.</p></div>
+    </div>
+  </div>
+</div>`;
+
+SCREENS['instr-leave']=()=>`
+<div style="max-width:520px;">
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-header"><h3>Request Leave / Unavailability</h3></div>
+    <div class="card-body">
+      <div class="form-row"><div class="form-group"><label>From Date</label><input type="date"></div><div class="form-group"><label>To Date</label><input type="date"></div></div>
+      <div class="form-group"><label>Reason</label><input placeholder="e.g. Personal, Medical, Travel"></div>
+      <div class="form-group"><label>Note to Studio</label><textarea placeholder="Any arrangement needed?"></textarea></div>
+      <button class="btn btn-primary" onclick="toast('Leave request submitted','success')">Submit Request</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>My Leave History</h3></div>
+    <div class="card-body" style="font-size:13px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--cream-border);"><div><div style="font-weight:500;">9 May 2025</div><div style="font-size:12px;color:var(--text-muted);">Personal</div></div><span class="tag tag-green">Approved</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;"><div><div style="font-weight:500;">2–3 April 2025</div><div style="font-size:12px;color:var(--text-muted);">Travel</div></div><span class="tag tag-green">Approved</span></div>
+    </div>
+  </div>
+</div>`;
+
+SCREENS['instr-payslips']=()=>`
+<div style="max-width:520px;display:flex;flex-direction:column;gap:12px;">
+  <p style="font-size:13px;color:var(--text-muted);">Your payment records from Apex Dance &amp; Fitness Studio.</p>
+  ${[{period:'May 2025',net:13300,status:'Pending',model:'Per Class · 22 sessions'},{period:'April 2025',net:10500,status:'Paid',model:'Per Class · 21 sessions'},{period:'March 2025',net:11000,status:'Paid',model:'Per Class · 22 sessions'}].map(p=>`
+  <div class="card"><div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <div><div style="font-weight:600;font-size:14px;margin-bottom:2px;">${p.period}</div><div style="font-size:12px;color:var(--text-muted);">${p.model}</div></div>
+    <div style="text-align:right;"><div style="font-weight:700;font-size:16px;">₹${p.net.toLocaleString()}</div><span class="tag ${p.status==='Paid'?'tag-green':'tag-amber'}">${p.status}</span></div>
+    <button class="btn btn-secondary btn-sm" onclick="toast('Downloading payslip...')">Payslip</button>
+  </div></div>`).join('')}
+  <div style="padding:10px 14px;background:var(--cream-dark);border-radius:var(--radius);font-size:11px;color:var(--text-muted);">Payment records are provided by your studio. For queries, contact Priya Sharma.</div>
+</div>`;
+
+SCREENS['instr-voucher']=()=>`
+<div style="max-width:600px;">
+  <div style="background:var(--blue-light);border:1px solid #B8D6F0;border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--blue);">
+    📄 <strong>Optional Feature</strong> — Payment voucher is enabled by your studio. You can generate and submit a voucher for payment approval.
+  </div>
+  <div class="section-grid" style="align-items:start;">
+    <div class="card">
+      <div class="card-header"><h3>Generate Payment Voucher</h3></div>
+      <div class="card-body">
+        <div class="form-row"><div class="form-group"><label>Pay Period Start</label><input type="date" value="2025-05-01" oninput="updateVoucherPreview()"></div><div class="form-group"><label>Pay Period End</label><input type="date" value="2025-05-31" oninput="updateVoucherPreview()"></div></div>
+        <div style="background:var(--cream);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;">
+          <div style="font-weight:600;margin-bottom:6px;color:var(--text-secondary);">Classes completed</div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--cream-border);"><span>Bollywood Dance — Morning</span><span style="font-weight:500;">14 sessions</span></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--cream-border);"><span>Kids Hip-Hop</span><span style="font-weight:500;">8 sessions</span></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Summer Dance Workshop</span><span style="font-weight:500;color:var(--blue);">1 event</span></div>
+        </div>
+        <div class="form-row"><div class="form-group"><label>Sessions Completed</label><input type="number" value="22" id="v-sessions" oninput="updateVoucherPreview()"></div><div class="form-group"><label>Rate per Session (₹)</label><input type="number" value="500" id="v-rate" oninput="updateVoucherPreview()"></div></div>
+        <div class="form-row"><div class="form-group"><label>Event Payout (₹)</label><input type="number" value="2000" id="v-event" oninput="updateVoucherPreview()"></div><div class="form-group"><label>Travel Allowance (₹)</label><input type="number" value="0" id="v-travel" oninput="updateVoucherPreview()"></div></div>
+        <div class="form-group"><label>Other Adjustments (₹)</label><input type="number" value="0" id="v-other" oninput="updateVoucherPreview()"></div>
+        <div class="form-group"><label>Notes</label><input id="v-notes" placeholder="e.g. Workshop bonus, costume expense..." oninput="updateVoucherPreview()"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="generateVoucher()">Preview Voucher</button>
+          <button class="btn btn-secondary" onclick="submitVoucher()">Submit to Owner</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="voucher-preview-card" style="margin-bottom:14px;">
+        <div class="card-header"><h3>Voucher Preview</h3></div>
+        <div class="card-body" style="padding:14px 16px;">
+          <div class="voucher-preview" id="voucher-preview-content">
+            <div class="voucher-header">
+              <div style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:2px;">Payment Voucher</div>
+              <div style="font-size:11px;color:var(--text-muted);">Apex Dance &amp; Fitness Studio</div>
+              <div style="font-size:11px;color:var(--text-muted);">Voucher No: PV-RK-2025-05</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:12px;">
+              <div><div style="font-size:10px;color:var(--text-muted);font-weight:600;">INSTRUCTOR</div><div style="font-weight:500;">Ravi Kumar</div></div>
+              <div><div style="font-size:10px;color:var(--text-muted);font-weight:600;">PERIOD</div><div style="font-weight:500;">1–31 May 2025</div></div>
+            </div>
+            <div class="invoice-total-box" id="voucher-totals">
+              <div class="invoice-total-row"><span>Base Pay (22 × ₹500)</span><span>₹11,000</span></div>
+              <div class="invoice-total-row"><span>Event Payout</span><span>+₹2,000</span></div>
+              <div class="invoice-total-row"><span>Travel Allowance</span><span>+₹0</span></div>
+              <div class="invoice-total-row"><span>Other Adjustments</span><span>+₹0</span></div>
+              <div class="invoice-total-row main"><span>Total Claimed</span><span style="color:var(--terracotta);">₹13,000</span></div>
+            </div>
+            <div style="margin-top:10px;font-size:11px;color:var(--text-muted);">Notes: —</div>
+            <div style="margin-top:14px;display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);"><span>Instructor Signature</span><span>Studio Approval</span></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="toast('Downloading voucher PDF...')">Download PDF</button>
+          </div>
+        </div>
+      </div>
+      <div id="voucher-submitted-card" class="card hidden">
+        <div class="card-body" style="text-align:center;padding:20px;">
+          <div style="font-size:28px;margin-bottom:8px;">✓</div>
+          <div style="font-weight:600;margin-bottom:4px;">Voucher Submitted</div>
+          <div style="font-size:12px;color:var(--text-muted);">Your payment voucher for May 2025 has been submitted to the studio owner for approval.</div>
+          <div style="margin-top:10px;"><span class="tag tag-amber">Awaiting Approval</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+SCREEN_INIT['instr-voucher']=()=>{
+  window.updateVoucherPreview=()=>{
+    const s=parseInt(document.getElementById('v-sessions').value)||0;
+    const r=parseInt(document.getElementById('v-rate').value)||0;
+    const ev=parseInt(document.getElementById('v-event').value)||0;
+    const tr=parseInt(document.getElementById('v-travel').value)||0;
+    const ot=parseInt(document.getElementById('v-other').value)||0;
+    const base=s*r;
+    const total=base+ev+tr+ot;
+    const box=document.getElementById('voucher-totals');
+    if(box) box.innerHTML=`
+      <div class="invoice-total-row"><span>Base Pay (${s} × ₹${r})</span><span>₹${base.toLocaleString()}</span></div>
+      <div class="invoice-total-row"><span>Event Payout</span><span>+₹${ev.toLocaleString()}</span></div>
+      <div class="invoice-total-row"><span>Travel Allowance</span><span>+₹${tr.toLocaleString()}</span></div>
+      <div class="invoice-total-row"><span>Other Adjustments</span><span>+₹${ot.toLocaleString()}</span></div>
+      <div class="invoice-total-row main"><span>Total Claimed</span><span style="color:var(--terracotta);">₹${total.toLocaleString()}</span></div>`;
+  };
+  window.generateVoucher=()=>{ toast('Voucher preview updated','success'); updateVoucherPreview(); };
+  window.submitVoucher=()=>{
+    document.getElementById('voucher-preview-card').classList.add('hidden');
+    document.getElementById('voucher-submitted-card').classList.remove('hidden');
+    toast('Voucher submitted to studio owner','success');
+  };
+};
+
+// ============================================================
+// BOOT
+// ============================================================
+document.addEventListener('DOMContentLoaded',()=>{
+  // stays on login screen by default
+});
+</script>
+</body>
+</html>

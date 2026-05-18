@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Studio Set Go - Milestone 1
 
-## Getting Started
+Fresh implementation for `StudioSetGo_SOW_v1.0`: Lite Foundation + Daily Operations.
 
-First, run the development server:
+## What Is Built
+
+- Owner and instructor role boundary with demo login.
+- Six-step guided setup.
+- Programs and batches with enrollment model and fee-cycle fields.
+- Smart Paste Import preview with duplicate phone, invalid phone, and missing fee warnings.
+- Customer / Client management with filters, coverage periods, next due dates, renewal status, and fee status.
+- Owner dashboard with KPI cards, today's actions, studio health, recent activity, and quick actions.
+- UPI/QR settings surface.
+- Supabase M1 schema with `plan_tier` and nullable `branch_id` on Batch, Instructor, and Event foundation tables.
+- Growth API guard returning `403` for Lite accounts.
+
+## Run Locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Demo role links:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Owner: `http://localhost:3000/api/demo-session?role=owner`
+- Instructor: `http://localhost:3000/api/demo-session?role=instructor`
 
-## Learn More
+## Environment
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` to `.env.local` and fill Supabase values when the real project exists:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Without Supabase keys, the app runs in local demo mode.
 
-## Deploy on Vercel
+## Supabase
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Migration:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+supabase start
+supabase db reset
+```
+
+Schema file:
+
+```text
+supabase/migrations/001_m1_foundation.sql
+```
+
+## Verification
+
+```bash
+pnpm lint
+pnpm test
+pnpm test:e2e
+pnpm build
+```
+
+## M1 Acceptance Checklist
+
+- Owner can complete the six-step guided setup.
+- Owner can view/create programs and batches with different enrollment models and fee cycles.
+- Owner can paste at least 20 customer rows into Smart Paste Import and preview parsed rows.
+- Duplicate phone, invalid phone, and missing fee warnings trigger.
+- Customer profile table shows coverage period, next due date, renewal status, and fee status.
+- Owner dashboard loads KPI cards and today's action items.
+- Instructor role lands on `/i` and cannot access owner areas.
+- Growth API routes return `403` for Lite accounts.
+- `branch_id` exists as a nullable foundation column on Batch, Instructor, and Event tables.
+
+## Needs From Client / Owner
+
+- Supabase project URL and anon key.
+- Supabase service role key for server-only operations.
+- Vercel project access for deployment.
+- GitHub repository destination and collaborator email for Sohail.
+- Studio logo, UPI ID, QR code image, address, contact number, and first real program/batch/customer sample.
